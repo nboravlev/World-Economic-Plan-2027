@@ -11,13 +11,13 @@
 - [x] Initial source registry for population, food, water and energy.
 - [x] Provenance-aware observation record contract and CSV template.
 - [x] Define baseline year, 2027 projection treatment, geography and unit conventions.
-- [ ] Select geographic classification and publish country/territory crosswalk.
-- [ ] Import UN WPP 2024 population projections for 2027.
+- [x] Define UN M49-based country/area identifier convention and population import contract.
+- [ ] Run and reconcile the UN WPP 2024 population import for 2027.
 - [ ] Import and reconcile FAOSTAT food balances (2010–2024).
 - [ ] Quantified nutrition and food commodity basket.
 - [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.
 - [ ] Select a licence-cleared energy dataset and import energy balances.
-- [ ] Source registry and data ingestion pipeline with reproducible versioning.
+- [ ] Source registry and data ingestion pipeline with reproducible versioning and checksums.
 
 ## Phase 2 — production system
 - [ ] Sector/product taxonomy and input-output coefficients.
