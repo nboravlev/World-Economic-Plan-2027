@@ -188,3 +188,27 @@ def write_population_outputs(
                     "UN WPP 2024 medium-variant projection; not an observed value.",
                 ]
             )
+
+
+def main() -> None:
+    """Command-line entry point for the WPP population importer."""
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input_file", help="Official WPP demographic-indicators CSV or CSV.GZ")
+    parser.add_argument("--year", type=int, default=2027)
+    parser.add_argument("--geography-output", default="data/derived/geography.csv")
+    parser.add_argument("--observations-output", default="data/derived/population_2027.csv")
+    args = parser.parse_args()
+
+    records = load_wpp_population(args.input_file, year=args.year)
+    write_population_outputs(
+        records,
+        geography_path=args.geography_output,
+        observations_path=args.observations_output,
+    )
+    print(f"Imported {len(records)} country/area records for {args.year}.")
+
+
+if __name__ == "__main__":
+    main()
