@@ -81,6 +81,6 @@ class Observation:
 
         if self.retrieved_at is not None:
             try:
-                datetime.fromisoformat(self.retrieved_at.replace("Z", "+00:00"))
+                datetime.fromisoformat(self.retrieved_at)
             except ValueError as exc:
                 raise ValueError("retrieved_at must be an ISO 8601 datetime") from exc
