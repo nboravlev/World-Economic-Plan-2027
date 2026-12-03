@@ -4,16 +4,20 @@
 - [x] Repository bootstrap and methodology.
 - [x] Input schema and one-period regional LP prototype.
 - [x] Unit tests for balances and shortages.
-- [ ] CI workflow and reproducible environment.
+- [x] CI workflow and reproducible environment.
 - [ ] Synthetic demo dataset, visibly labelled.
 
 ## Phase 1 — empirical baseline
-- [ ] Select geographic classification and region crosswalk.
-- [ ] Population and demographic projections for 2027.
+- [x] Initial source registry for population, food, water and energy.
+- [x] Provenance-aware observation record contract and CSV template.
+- [x] Define baseline year, 2027 projection treatment, geography and unit conventions.
+- [ ] Select geographic classification and publish country/territory crosswalk.
+- [ ] Import UN WPP 2024 population projections for 2027.
+- [ ] Import and reconcile FAOSTAT food balances (2010–2024).
 - [ ] Quantified nutrition and food commodity basket.
-- [ ] Water and sanitation requirements by basin/region.
-- [ ] Energy service requirements and supply constraints.
-- [ ] Source registry and data ingestion pipeline.
+- [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.
+- [ ] Select a licence-cleared energy dataset and import energy balances.
+- [ ] Source registry and data ingestion pipeline with reproducible versioning.
 
 ## Phase 2 — production system
 - [ ] Sector/product taxonomy and input-output coefficients.

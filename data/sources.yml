@@ -1,0 +1,54 @@
+# Source registry. Status describes WEM-2027's integration state, not source quality.
+# URLs point to official provider pages. No source records have been ingested yet.
+sources:
+  - source_id: UN_WPP_2024
+    provider: United Nations Department of Economic and Social Affairs
+    dataset: World Population Prospects 2024
+    domain: population
+    url: https://population.un.org/wpp/
+    geographic_coverage: 237 countries or areas
+    temporal_coverage: 1950-2100
+    intended_use: 2027 population projections, with age and sex disaggregation
+    evidence_class: estimated
+    access: public data portal and bulk CSV downloads
+    integration_status: planned
+    notes: Select and document the projection variant; preserve source geography identifiers.
+
+  - source_id: FAOSTAT_FOOD_BALANCES
+    provider: Food and Agriculture Organization of the United Nations
+    dataset: Food Balances (2010-) and Supply Utilization Accounts (2010-)
+    domain: food
+    url: https://www.fao.org/faostat/en/#data/FBS
+    geographic_coverage: 181 countries in the November 2026 food-balance release
+    temporal_coverage: 2010-2024
+    intended_use: Commodity supply, utilization, trade and food availability
+    evidence_class: observed
+    access: FAOSTAT portal, API and bulk download; verify terms for intended redistribution
+    integration_status: planned
+    notes: Food availability is not equivalent to household-level intake or nutritional adequacy.
+
+  - source_id: FAO_AQUASTAT
+    provider: Food and Agriculture Organization of the United Nations
+    dataset: AQUASTAT country statistics
+    domain: water
+    url: https://www.fao.org/aquastat/en/databases/
+    geographic_coverage: Country-level global information system
+    temporal_coverage: Series begin in 1960; indicator-specific coverage varies
+    intended_use: Renewable water resources, withdrawals, irrigation and water stress
+    evidence_class: observed
+    access: Public database portal; verify indicator-level metadata and terms
+    integration_status: planned
+    notes: Country statistics cannot by themselves establish basin-level water availability.
+
+  - source_id: IEA_WORLD_ENERGY_BALANCES
+    provider: International Energy Agency
+    dataset: World Energy Balances, July 2026 edition
+    domain: energy
+    url: https://www.iea.org/data-and-statistics/data-product/world-energy-balances
+    geographic_coverage: 156 countries and 34 regional aggregates
+    temporal_coverage: Generally through 2024; exact coverage varies
+    intended_use: Energy supply, transformation and consumption balances by product and flow
+    evidence_class: observed
+    access: Subscription product; licensing review required before modelling, redistribution or public display
+    integration_status: blocked_pending_licence_review
+    notes: Evaluate licence-cleared alternatives, including datasets with explicit open licences. Do not download or redistribute restricted extracts.
