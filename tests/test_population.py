@@ -1,7 +1,6 @@
 import csv
 
 import pytest
-
 from wem2027.population import load_wpp_population, write_population_outputs
 
 
