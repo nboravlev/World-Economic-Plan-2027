@@ -12,7 +12,8 @@
 - [x] Provenance-aware observation record contract and CSV template.
 - [x] Define baseline year, 2027 projection treatment, geography and unit conventions.
 - [x] Define UN M49-based country/area identifier convention and population import contract.
-- [ ] Run and reconcile the UN WPP 2024 population import for 2027.
+- [x] Implement UN WPP population importer and reconciliation-manifest tooling.
+- [ ] Run and reconcile the UN WPP 2024 population import for 2027 using the selected release files.
 - [ ] Import and reconcile FAOSTAT food balances (2010–2024).
 - [ ] Quantified nutrition and food commodity basket.
 - [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.
