@@ -11,8 +11,8 @@ sources:
     intended_use: 2027 population projections, with age and sex disaggregation
     evidence_class: estimated
     access: public data portal and bulk CSV downloads
-    integration_status: planned
-    notes: Select and document the projection variant; preserve source geography identifiers.
+    integration_status: importer_implemented_pending_data_validation
+    notes: Medium variant; TPopulation1July is converted from thousands to persons. Country/area rows only; LocID retained as UN_M49 key. Reconcile global total and record source checksum before treating the import as validated.
 
   - source_id: FAOSTAT_FOOD_BALANCES
     provider: Food and Agriculture Organization of the United Nations
