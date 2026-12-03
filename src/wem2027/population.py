@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import gzip
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import TextIO
@@ -131,7 +131,7 @@ def write_population_outputs(
     """Write geography crosswalk and provenance-preserving observations."""
     if not records:
         raise ValueError("records cannot be empty")
-    timestamp = retrieved_at or datetime.now(timezone.utc).isoformat()
+    timestamp = retrieved_at or datetime.now(UTC).isoformat()
 
     geography_file = Path(geography_path)
     observations_file = Path(observations_path)
