@@ -24,11 +24,19 @@ the source CSV directly, including its gzip-compressed form. The source file is
 not committed to this repository; it is several megabytes and is reproducible
 from the official provider.
 
+**Interim revision note:** on 19 January 2026, the UN published an interim
+update correcting Togo's estimates and medium projections. The update includes
+a replacement Demographic Indicators file. Its release note states that
+aggregates were not updated. Do not silently combine corrected country values
+with the unchanged World aggregate and then interpret a non-zero reconciliation
+difference as an importer defect. Record which exact release files were used;
+the country-level update overlay is a separate ingestion decision.
+
 ## Geographic treatment
 
 The import includes only rows whose `LocTypeName` is `Country/Area`.
-World, regional, income-group and other aggregate rows are excluded to prevent
-double counting in global totals.
+World, regional, income-group and other aggregate rows are excluded from
+the observations to prevent double counting.
 
 The source `LocID` is retained as the primary geography key in the form
 `UN_M49:NNN`. The source `ISO3_code` is retained as an optional crosswalk;
@@ -36,7 +44,7 @@ it is not assumed to exist for every area. This preserves UN source identity
 without silently discarding territories.
 
 The generated `geography.csv` contains one row per country/area and
-`observations.csv` contains the population value and its provenance.
+`population_2027.csv` contains the population value and its provenance.
 
 ## Units and transformation
 
@@ -60,16 +68,38 @@ python -m wem2027.population INPUT_FILE \
   --year 2027
 ```
 
-The module API is currently the supported entry point; the command-line
-interface will be added with the next implementation increment.
+The importer writes country/area observations and a geography crosswalk.
+The original source file should remain outside Git.
+
+## Reconciliation and provenance manifest
+
+Run the validation command against the same source file:
+
+```bash
+python -m wem2027.population_validation INPUT_FILE \
+  --output data/derived/population_2027_validation.json \
+  --year 2027
+```
+
+The JSON manifest records the source filename, byte size, SHA-256 checksum,
+retrieval timestamp, country/area row count, sum in persons, published World
+aggregate, and signed absolute/percentage difference. The World row is used
+only as a comparison reference and is never imported as a geography.
+
+A non-zero difference is reported, not automatically concealed or rounded
+away. Investigate it against the exact release and any interim update. Once
+the data owner has established an acceptable tolerance for the selected
+release, CI or a local run can enforce it explicitly with
+`--max-difference-percent`.
 
 ## Validation checklist
 
 - [ ] Verify the downloaded file name, release and source URL.
 - [ ] Run the importer and inspect country/area row count.
-- [ ] Confirm the global sum against the WPP-published World aggregate for 2027.
-      The aggregate row is a validation reference only and is never imported as
-      a country/area.
-- [ ] Investigate any missing or duplicate UN M49 identifiers.
-- [ ] Record the downloaded source file checksum in the ingestion manifest.
+- [ ] Run the reconciliation command and inspect the signed difference.
+- [ ] Confirm whether the 19 January 2026 Togo interim update is included.
+- [ ] Investigate missing or duplicate UN M49 identifiers.
+- [ ] Record the downloaded source file checksum in the validation manifest.
 - [ ] Preserve the source file outside Git or in an approved data store.
+- [ ] Review and approve the reconciliation before marking the empirical
+      population baseline as validated.
