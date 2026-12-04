@@ -61,7 +61,7 @@ def test_builds_annual_regional_demand_from_population(tmp_path):
     assert not baseline.demand.flags.writeable
 
 
-@pytest.mark.parametrize("requirement", [0, -1, float("nan"), float("inf")])
+@pytest.mark.parametrize("requirement", [0, -1, True, float("nan"), float("inf")])
 def test_rejects_invalid_per_capita_requirement(tmp_path, requirement):
     with pytest.raises(ValueError):
         build_regional_demand_baseline(
