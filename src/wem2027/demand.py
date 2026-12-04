@@ -67,7 +67,7 @@ def build_regional_demand_baseline(
     if not isinstance(per_capita_unit, str) or not per_capita_unit.strip():
         raise ValueError("per_capita_unit must be a non-empty string")
     if isinstance(per_capita_requirement, bool):
-        raise ValueError("per_capita_requirement must be numeric, not boolean")
+        raise TypeError("per_capita_requirement must be numeric, not boolean")
     try:
         requirement = float(per_capita_requirement)
     except (TypeError, ValueError) as exc:
