@@ -5,7 +5,7 @@
 - [x] Input schema and one-period regional LP prototype.
 - [x] Unit tests for balances and shortages.
 - [x] CI workflow and reproducible environment.
-- [ ] Synthetic demo dataset, visibly labelled.
+- [x] Synthetic demo dataset, visibly labelled.
 
 ## Phase 1 — empirical baseline
 - [x] Initial source registry for population, food, water and energy.
@@ -40,7 +40,7 @@
 - [ ] Cost and investment assessment.
 
 ## Phase 5 — exploration interface
-- [ ] Regional balance explorer.
+- [x] Regional balance explorer (synthetic demonstration model).
 - [ ] Shortage and bottleneck maps.
-- [ ] Scenario comparison.
+- [ ] Scenario comparison with saved, named scenarios.
 - [ ] Downloadable, provenance-preserving outputs.

@@ -2,13 +2,18 @@
 
 ## Current execution model
 
-WEM-2027 is currently a Python modelling package with tests and command-line data-ingestion tools. It is **not yet a web application or a continuously running server**. Docker is therefore configured as a one-shot command container: run a command, collect its exit code and output, then let the container stop. Do not use `docker compose up -d` for the current version.
+WEM-2027 provides a Streamlit web interface for exploring the first one-period
+regional physical-balance prototype. The interface currently uses an explicitly
+synthetic demonstration dataset; it is not an empirical estimate of the world
+economy. The Python package also provides command-line tools for data ingestion.
 
-The project requires Python 3.11 or newer. Dependencies are declared in `pyproject.toml`, which is the single source of truth. A separate `requirements.txt` is intentionally not maintained because it would duplicate dependency declarations and could drift out of sync.
+Python dependencies are declared in `pyproject.toml`. The Docker image installs
+the `app` and `dev` extras, including Streamlit, Plotly, pytest and Ruff.
 
 ## 1. Prepare a server
 
-Install Git, Docker Engine and the Docker Compose plugin using the official instructions for the server's Linux distribution. Confirm they are available:
+Install Git, Docker Engine and the Docker Compose plugin using the official
+instructions for the server's Linux distribution. Confirm they are available:
 
 ```bash
 git --version
@@ -16,7 +21,10 @@ docker --version
 docker compose version
 ```
 
-The account running the project must be allowed to use Docker. On a typical Linux installation this means membership in the `docker` group, or running Docker commands through `sudo`. Membership in that group effectively grants root-level privileges; grant it only to trusted administrators.
+The account running the project must be allowed to use Docker. On a typical Linux
+installation this means membership in the `docker` group, or running Docker
+commands through `sudo`. Membership in that group effectively grants root-level
+privileges; grant it only to trusted administrators.
 
 ## 2. Clone the repository
 
@@ -27,33 +35,88 @@ git clone https://github.com/nboravlev/World-Economic-Plan-2027.git
 cd World-Economic-Plan-2027
 ```
 
-For normal server use, work from `main`. Do not edit production code directly on the server; changes should arrive through reviewed pull requests.
+Use `main` for normal server deployment. Production code changes should arrive
+through reviewed pull requests, not direct edits on the server.
 
-## 3. Build the Docker image
+## 3. Configure the web endpoint
+
+Create the local environment file:
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+Set the variables:
+
+- `WEM_SERVER_IP`: an IP address assigned to a network interface on this server.
+- `WEM_PORT`: the external TCP port to publish; valid range is 1–65535.
+
+Example:
+
+```dotenv
+WEM_SERVER_IP=203.0.113.10
+WEM_PORT=8501
+```
+
+Replace the example address with the server's actual interface address. Do not
+commit `.env`; it is excluded by `.gitignore` and `.dockerignore`. Docker
+Compose reads this file for variable interpolation automatically.
+
+The container listens on port 8501. The host port is configurable through
+`WEM_PORT`. Container ports and host ports must both be valid TCP ports
+(1–65535).
+
+If the server's public IP is provided by an external NAT and is not assigned
+directly to a local interface, bind to the appropriate local interface or
+`0.0.0.0` and restrict access with the firewall/reverse proxy instead.
+
+## 4. Build and start the web application
 
 ```bash
 docker compose build
+docker compose up -d
+docker compose ps
+docker compose logs -f wem2027
 ```
 
-The image uses Python 3.11 and installs the project plus development tools (`pytest` and `ruff`) from `pyproject.toml`. The source tree is mounted into the container, so the checkout on the server is the code being executed.
+Open `http://SERVER_IP:WEM_PORT` in a browser. Substitute the actual values
+from `.env`.
 
-## 4. Verify the installation
-
-Run tests:
+Stop the application:
 
 ```bash
-docker compose run --rm wem2027 -m pytest
+docker compose down
 ```
 
-Run Ruff:
+After a code or dependency update, rebuild and recreate the service:
 
 ```bash
-docker compose run --rm wem2027 -m ruff check .
+docker compose up -d --build
 ```
 
-A successful command exits with code 0. The `--rm` option removes the temporary container after execution; the built image remains available.
+The `restart: unless-stopped` policy restarts the container after a Docker
+daemon/server restart unless it was explicitly stopped.
 
-## 5. Prepare data directories
+## 5. Network security
+
+The Streamlit interface does not currently implement user authentication.
+Do not expose it to the public internet until you have decided who may access
+it. At minimum, restrict the selected TCP port in the server firewall to trusted
+source IP addresses. For broader access, put it behind a reverse proxy with
+HTTPS and an authentication layer. Do not treat an obscure port as access
+control.
+
+## 6. Verify code quality
+
+The same image can run the test suite and Ruff:
+
+```bash
+docker compose run --rm --no-deps --entrypoint python wem2027 -m pytest
+docker compose run --rm --no-deps --entrypoint python wem2027 -m ruff check .
+```
+
+## 7. Prepare and import data
 
 Raw source datasets and generated results must not be committed to Git:
 
@@ -61,16 +124,19 @@ Raw source datasets and generated results must not be committed to Git:
 mkdir -p data/raw data/derived
 ```
 
-Keep downloaded source files under `data/raw/` and generated outputs under `data/derived/`. These directories are excluded by `.gitignore` and `.dockerignore`. Back them up separately if they contain important data.
+Keep downloaded source files under `data/raw/` and generated outputs under
+`data/derived/`. These directories are excluded by `.gitignore` and
+`.dockerignore`. Back them up separately if they contain important data.
 
-## 6. Run the UN WPP population importer
+Download the selected official UN WPP CSV or CSV.GZ file and place it in
+`data/raw/`. Check the release and the Togo interim-update note in
+[POPULATION_INGESTION.md](POPULATION_INGESTION.md) before treating the country/area
+reconciliation as validated.
 
-Download the selected official UN WPP CSV or CSV.GZ file and place it in `data/raw/`. Check the release and the Togo interim-update note in [POPULATION_INGESTION.md](POPULATION_INGESTION.md) before treating the country/area reconciliation as validated.
-
-Example (replace the input filename with the exact downloaded filename):
+Run the importer:
 
 ```bash
-docker compose run --rm wem2027 \
+docker compose run --rm --no-deps --entrypoint python wem2027 \
   -m wem2027.population \
   /app/data/raw/WPP2024_Demographic_Indicators_Medium.csv.gz \
   --geography-output /app/data/derived/geography.csv \
@@ -78,19 +144,21 @@ docker compose run --rm wem2027 \
   --year 2027
 ```
 
-Generate the reconciliation manifest from the **same source file**:
+Generate the reconciliation manifest from the same source file:
 
 ```bash
-docker compose run --rm wem2027 \
+docker compose run --rm --no-deps --entrypoint python wem2027 \
   -m wem2027.population_validation \
   /app/data/raw/WPP2024_Demographic_Indicators_Medium.csv.gz \
   --output /app/data/derived/population_2027_validation.json \
   --year 2027
 ```
 
-Inspect the manifest and investigate any non-zero difference. The existence of output files alone does not mean that the empirical baseline has passed validation.
+Inspect the manifest and investigate any non-zero difference. The existence of
+output files alone does not mean that the empirical baseline has passed
+validation.
 
-## 7. Update the project
+## 8. Update the project
 
 After a pull request has been merged into `main`:
 
@@ -99,31 +167,32 @@ cd ~/projects/World-Economic-Plan-2027
 git switch main
 git pull --ff-only origin main
 docker compose build
-docker compose run --rm wem2027 -m pytest
+docker compose up -d
 ```
 
-Rebuild the image after code or dependency changes. A data-only change does not normally require rebuilding the image.
+Keep the server's `.env`, `data/raw/` and `data/derived/` outside Git. Back
+up empirical source files and generated validation manifests separately.
 
-## 8. Local development without Docker (optional)
-
-For local development, a virtual environment is supported:
+## 9. Local development without Docker (optional)
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[app,dev]"
 python -m pytest
 python -m ruff check .
+streamlit run app.py
 ```
 
 On Windows PowerShell, activate with `.venv\\Scripts\\Activate.ps1`.
 
-## What Docker does not provide yet
+## Current application limitations
 
-- No HTTP API, web server, background worker or scheduled jobs.
-- No Streamlit application entry point yet (optional UI dependencies are not installed in the current image).
-- No automatic download of third-party datasets.
-- No automatic backup or synchronization of `data/raw/` and `data/derived/`.
-
-Add these when the corresponding application components and operational requirements are implemented.
+- The web interface currently demonstrates the model with synthetic data only.
+- It covers one product, three fictional regions and one time period.
+- No validated global population, food, water or energy baseline is connected to
+  the optimizer yet.
+- No inventories, route capacities, losses, input-output production chains,
+  labour/skills model, household distribution, authentication or HTTPS layer.
+- No automatic third-party data download, backup or synchronization.

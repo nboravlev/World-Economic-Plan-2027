@@ -6,11 +6,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Copy the project, then install it in editable mode. This also makes host-mounted
-# source changes visible to Python when using the Compose development workflow.
 COPY . .
 RUN python -m pip install --upgrade pip \
-    && python -m pip install -e ".[dev]"
+    && python -m pip install -e ".[app,dev]"
+
+EXPOSE 8501
 
 ENTRYPOINT ["python"]
 CMD ["-m", "pytest"]
