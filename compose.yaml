@@ -1,0 +1,11 @@
+services:
+  wem2027:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: wem2027:local
+    working_dir: /app
+    volumes:
+      - .:/app
+    # One-shot CLI/test container. There is no long-running web service yet.
+    command: ["-m", "pytest"]

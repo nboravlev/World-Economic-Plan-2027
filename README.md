@@ -33,8 +33,12 @@ Python 3.11+, pandas, NumPy, SciPy/HiGHS for constrained optimization, Streamlit
 
 Synthetic data may test software and demonstrate the interface. It must be labelled **synthetic** in data files, UI and documentation. Empirical inputs will be introduced only with source metadata and documented transformations.
 
+## Running the project
+
+See [docs/RUNNING.md](docs/RUNNING.md) for server setup, Docker build, test commands, and data-ingestion examples. The current Docker configuration runs one-off commands; there is not yet a persistent web service.
+
 ## Development workflow
 
-Changes are developed on feature branches and submitted as pull requests to `main`. After this bootstrap commit, development will follow that workflow.
+Changes are developed on feature branches and submitted as pull requests to `main`.
 
-The methodology, data policy and model specification will be documented under `docs/`.
+The methodology, data policy and model specification are documented under `docs/`.
