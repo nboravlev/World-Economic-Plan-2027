@@ -57,6 +57,7 @@ def test_reconciles_country_area_sum_with_world_aggregate(tmp_path):
     assert manifest["reconciliation_status"] == "exact"
     assert len(manifest["source_sha256"]) == 64
     assert manifest["retrieved_at"] == "2026-12-03T12:00:00+00:00"
+    assert manifest["interim_update_applied"] is False
 
 
 def test_reports_non_zero_difference_without_hiding_it(tmp_path):
@@ -85,3 +86,33 @@ def test_requires_exactly_one_world_aggregate(tmp_path):
 
     with pytest.raises(ValueError, match="exactly one World aggregate"):
         build_population_validation(source)
+
+
+def test_interim_update_manifest_reports_stale_world_aggregate(tmp_path):
+    source = tmp_path / "wpp.csv"
+    update = tmp_path / "update.csv"
+    _write_source(
+        source,
+        [
+            _row("768", "Togo", "TGO", "Country/Area", "2027", "10.000"),
+            _row("4", "Afghanistan", "AFG", "Country/Area", "2027", "20.000"),
+            _row("900", "World", "", "World", "2027", "30.000"),
+        ],
+    )
+    _write_source(
+        update,
+        [_row("768", "Togo", "TGO", "Country/Area", "2027", "9.500")],
+    )
+
+    manifest = build_population_validation(source, update_file=update)
+
+    assert manifest["base_country_area_total_persons"] == 30_000
+    assert manifest["country_area_total_persons"] == 29_500
+    assert manifest["world_aggregate_persons"] == 30_000
+    assert manifest["difference_persons"] == -500
+    assert manifest["reconciliation_status"] == "difference_reported"
+    assert manifest["interim_update_rows_applied"] == 1
+    assert manifest["interim_update_region_ids"] == ["UN_M49:768"]
+    assert manifest["interim_update_applied"] is True
+    assert len(manifest["interim_update_sha256"]) == 64
+    assert "not updated" in manifest["note"].lower()
