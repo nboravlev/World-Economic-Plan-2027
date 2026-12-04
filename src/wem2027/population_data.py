@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from math import isfinite
 from pathlib import Path
 
-from wem2027.observations import Observation
+from wem2027.observations import EvidenceClass, Observation
 
 REQUIRED_COLUMNS = {
     "observation_id",
