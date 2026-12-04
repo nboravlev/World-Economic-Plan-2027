@@ -4,7 +4,6 @@ import pytest
 
 from wem2027.population_validation import build_population_validation
 
-
 FIELDS = [
     "LocID",
     "Location",
