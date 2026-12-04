@@ -1,5 +1,7 @@
 import csv
+
 import pytest
+
 from wem2027.population_data import load_population_dataset
 from wem2027.population_explorer import build_population_frame
 
