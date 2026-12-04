@@ -42,6 +42,13 @@ for the exploratory interface, and pytest for validation. The first
 computational prototype is small and auditable, not a complete global
 input-output model.
 
+## Data policy
+
+Synthetic data may test software and demonstrate the interface, but must be
+visibly labelled in data, UI and documentation. Empirical inputs are introduced
+only with source metadata and documented transformations. Missing values are
+not silently treated as zero. See [docs/DATA_POLICY.md](docs/DATA_POLICY.md).
+
 ## Run the web interface
 
 See [docs/RUNNING.md](docs/RUNNING.md) for server setup, `.env` configuration,
