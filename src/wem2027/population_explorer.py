@@ -1,8 +1,11 @@
 """Presentation helpers for the empirical population explorer."""
 from __future__ import annotations
+
 import csv
 from pathlib import Path
+
 import pandas as pd
+
 from wem2027.population_data import PopulationDataset
 
 def build_population_frame(population: PopulationDataset, geography_path: str | Path | None = None) -> pd.DataFrame:
