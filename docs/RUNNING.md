@@ -128,10 +128,12 @@ Keep downloaded source files under `data/raw/` and generated outputs under
 `data/derived/`. These directories are excluded by `.gitignore` and
 `.dockerignore`. Back them up separately if they contain important data.
 
-Download the selected official UN WPP CSV or CSV.GZ file and place it in
-`data/raw/`. Check the release and the Togo interim-update note in
-[POPULATION_INGESTION.md](POPULATION_INGESTION.md) before treating the country/area
-reconciliation as validated.
+Download the official WPP base CSV.GZ and interim-update ZIP. Extract the CSV
+member `WPP2024_Demographic_Indicators_Medium_Update.csv` into `data/raw/`.
+The update archive corrects Togo; the importer applies it as a replacement
+overlay and does not add a duplicate geography. See
+[POPULATION_INGESTION.md](POPULATION_INGESTION.md) for source and reconciliation
+details.
 
 Run the importer:
 
@@ -139,24 +141,27 @@ Run the importer:
 docker compose run --rm --no-deps --entrypoint python wem2027 \
   -m wem2027.population \
   /app/data/raw/WPP2024_Demographic_Indicators_Medium.csv.gz \
+  --update-file /app/data/raw/WPP2024_Demographic_Indicators_Medium_Update.csv \
   --geography-output /app/data/derived/geography.csv \
   --observations-output /app/data/derived/population_2027.csv \
   --year 2027
 ```
 
-Generate the reconciliation manifest from the same source file:
+Generate the reconciliation manifest from the same pair of source files:
 
 ```bash
 docker compose run --rm --no-deps --entrypoint python wem2027 \
   -m wem2027.population_validation \
   /app/data/raw/WPP2024_Demographic_Indicators_Medium.csv.gz \
+  --update-file /app/data/raw/WPP2024_Demographic_Indicators_Medium_Update.csv \
   --output /app/data/derived/population_2027_validation.json \
   --year 2027
 ```
 
-Inspect the manifest and investigate any non-zero difference. The existence of
-output files alone does not mean that the empirical baseline has passed
-validation.
+Inspect the manifest and investigate the difference between the updated
+country/area sum and the unrevised World aggregate. This residual is expected
+to reflect the official Togo correction; it is not a reason to alter the
+published aggregate or suppress the difference.
 
 ## 8. Update the project
 
