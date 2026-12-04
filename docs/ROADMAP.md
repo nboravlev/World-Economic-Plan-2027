@@ -16,6 +16,7 @@
 - [x] Implement explicit overlay for the official 2026-01-19 Togo interim update.
 - [x] Run and reconcile the UN WPP 2024 population import for 2027 using the selected release files.
 - [x] Add validated population observation loader and regional per-capita demand baseline.
+- [x] Add empirical population explorer to Streamlit, isolated from synthetic optimization data.
 - [ ] Import and reconcile FAOSTAT food balances (2010–2024).
 - [ ] Quantified nutrition and food commodity basket.
 - [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.
@@ -43,6 +44,7 @@
 
 ## Phase 5 — exploration interface
 - [x] Regional balance explorer (synthetic demonstration model).
+- [x] Empirical population explorer (UN WPP 2024).
 - [ ] Shortage and bottleneck maps.
 - [ ] Scenario comparison with saved, named scenarios.
 - [ ] Downloadable, provenance-preserving outputs.
