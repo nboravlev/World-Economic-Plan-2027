@@ -8,7 +8,7 @@ services:
     volumes:
       - .:/app
     ports:
-      - "${WEM_SERVER_IP}:${WEM_PORT}:8999"
+      - "${WEM_SERVER_IP}:${WEM_PORT}:80022"
     env_file:
       - .env
     command:
@@ -17,4 +17,4 @@ services:
       - run
       - app.py
       - --server.address=0.0.0.0
-      - --server.port=8999
+      - --server.port=80022
