@@ -1,6 +1,5 @@
 import csv
 
-import numpy as np
 import pytest
 
 from wem2027.demand import build_regional_demand_baseline
