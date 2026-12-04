@@ -3,16 +3,16 @@
 sources:
   - source_id: UN_WPP_2024
     provider: United Nations Department of Economic and Social Affairs
-    dataset: World Population Prospects 2024
+    dataset: World Population Prospects 2024, with official Togo interim update (2026-01-19)
     domain: population
     url: https://population.un.org/wpp/
     geographic_coverage: 237 countries or areas
     temporal_coverage: 1950-2100
     intended_use: 2027 population projections, with age and sex disaggregation
     evidence_class: estimated
-    access: public data portal and bulk CSV downloads
-    integration_status: importer_implemented_pending_data_validation
-    notes: Medium variant; TPopulation1July is converted from thousands to persons. Country/area rows only; LocID retained as UN_M49 key. Reconcile global total and record source checksum before treating the import as validated.
+    access: public data portal and bulk CSV downloads; CC BY 3.0 IGO attribution required
+    integration_status: importer_and_interim_overlay_implemented_pending_real_data_validation
+    notes: Medium variant; TPopulation1July is converted from thousands to persons. Country/area rows only; LocID retained as UN_M49 key. The 2026-01-19 Togo update replaces the matching country row; published aggregates were not revised. Preserve both file checksums and report the resulting residual.
 
   - source_id: FAOSTAT_FOOD_BALANCES
     provider: Food and Agriculture Organization of the United Nations
