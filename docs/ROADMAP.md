@@ -14,7 +14,8 @@
 - [x] Define UN M49-based country/area identifier convention and population import contract.
 - [x] Implement UN WPP population importer and reconciliation-manifest tooling.
 - [x] Implement explicit overlay for the official 2026-01-19 Togo interim update.
-- [ ] Run and reconcile the UN WPP 2024 population import for 2027 using the selected release files.
+- [x] Run and reconcile the UN WPP 2024 population import for 2027 using the selected release files.
+- [x] Add validated population observation loader and regional per-capita demand baseline.
 - [ ] Import and reconcile FAOSTAT food balances (2010–2024).
 - [ ] Quantified nutrition and food commodity basket.
 - [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.
