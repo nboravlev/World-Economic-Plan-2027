@@ -8,13 +8,13 @@ services:
     volumes:
       - .:/app
     ports:
-      - "${WEM_SERVER_IP}:${WEM_PORT}:80022"
-    env_file:
-      - .env
+      - "${WEM_SERVER_IP}:${WEM_PORT}:8501"
+    restart: unless-stopped
     command:
       - -m
       - streamlit
       - run
       - app.py
       - --server.address=0.0.0.0
-      - --server.port=80022
+      - --server.port=8501
+      - --server.headless=true
