@@ -31,7 +31,13 @@ class RegionalDemandBaseline:
     evidence_class: EvidenceClass = EvidenceClass.SCENARIO_ASSUMPTION
 
     def __post_init__(self) -> None:
-        values = np.asarray(self.demand, dtype=float)
+        if not self.regions or len(set(self.regions)) != len(self.regions):
+            raise ValueError("regions must be non-empty and unique")
+        if not self.product.strip() or not self.demand_unit.strip() or not self.per_capita_unit.strip():
+            raise ValueError("product and unit labels must be non-empty")
+        if isinstance(self.reference_year, bool) or not 1900 <= self.reference_year <= 2200:
+            raise ValueError("reference_year must be between 1900 and 2200")
+        values = np.array(self.demand, dtype=float, copy=True)
         if values.ndim != 1 or values.shape != (len(self.regions),):
             raise ValueError("demand must be a one-dimensional array aligned with regions")
         if not np.all(np.isfinite(values)) or np.any(values < 0):
@@ -60,6 +66,8 @@ def build_regional_demand_baseline(
         raise ValueError("demand_unit must be a non-empty string")
     if not isinstance(per_capita_unit, str) or not per_capita_unit.strip():
         raise ValueError("per_capita_unit must be a non-empty string")
+    if isinstance(per_capita_requirement, bool):
+        raise ValueError("per_capita_requirement must be numeric, not boolean")
     try:
         requirement = float(per_capita_requirement)
     except (TypeError, ValueError) as exc:
