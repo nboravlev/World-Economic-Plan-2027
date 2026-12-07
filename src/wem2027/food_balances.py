@@ -183,8 +183,13 @@ def load_faostat_food_balances(
     counted and skipped, never converted to zero. All source area types,
     including aggregate areas, are retained.
     """
-    if isinstance(start_year, bool) or isinstance(end_year, bool):
-        raise ValueError("year bounds must be integers")
+    if (
+        not isinstance(start_year, int)
+        or isinstance(start_year, bool)
+        or not isinstance(end_year, int)
+        or isinstance(end_year, bool)
+    ):
+        raise TypeError("year bounds must be integers")
     if not 1900 <= start_year <= end_year <= 2200:
         raise ValueError("expected 1900 <= start_year <= end_year <= 2200")
 
