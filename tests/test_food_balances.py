@@ -189,3 +189,34 @@ def test_streaming_import_rejects_duplicate_and_does_not_leave_output(tmp_path):
 
     assert not output.exists()
     assert not manifest.exists()
+
+
+
+def test_normalizes_apostrophe_prefixed_m49_codes_and_preserves_leading_zeros(
+    tmp_path,
+):
+    source = tmp_path / "faostat.csv"
+    _write(source, [_row(area_code="'004")])
+
+    dataset, _ = load_faostat_food_balances(source)
+    record = dataset.records[0]
+
+    assert record.area_code_m49 == "004"
+    assert record.region_id == "UN_M49:004"
+
+
+def test_streaming_import_normalizes_apostrophe_prefixed_m49_codes(tmp_path):
+    source = tmp_path / "faostat.csv"
+    _write(source, [_row(area_code="'004")])
+    output = tmp_path / "derived" / "food_balances.csv"
+    manifest = tmp_path / "derived" / "manifest.json"
+
+    import_faostat_food_balances_streaming(
+        source,
+        observations_path=output,
+        manifest_path=manifest,
+    )
+
+    record = load_normalized_food_balances(output).records[0]
+    assert record.area_code_m49 == "004"
+    assert record.region_id == "UN_M49:004"
