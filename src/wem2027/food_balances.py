@@ -63,14 +63,18 @@ class FoodBalanceRecord:
     )
 
     def __post_init__(self) -> None:
+        # FAOSTAT legitimately leaves Unit blank for some indicator elements.
+        # Preserve that source value; all identifiers and source metadata remain required.
         for field_name in (
             "observation_id", "region_id", "area_code_m49", "area",
-            "item_code", "item", "element_code", "element", "unit",
+            "item_code", "item", "element_code", "element",
             "source_id", "source_dataset", "source_url",
         ):
             value = getattr(self, field_name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{field_name} must be a non-empty string")
+        if not isinstance(self.unit, str):
+            raise ValueError("unit must be a string; empty source units are allowed")
         if not self.area_code_m49.isdigit():
             raise ValueError("area_code_m49 must contain digits only")
         if self.region_id != f"UN_M49:{int(self.area_code_m49):03d}":
