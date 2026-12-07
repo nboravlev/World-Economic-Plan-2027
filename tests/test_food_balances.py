@@ -4,9 +4,9 @@ import json
 import pytest
 
 from wem2027.food_balances import (
+    import_faostat_food_balances_streaming,
     load_faostat_food_balances,
     load_normalized_food_balances,
-    import_faostat_food_balances_streaming,
     write_food_balance_outputs,
 )
 
@@ -97,7 +97,6 @@ def test_rejects_missing_required_column(tmp_path):
         {"area_code": "not-a-code"},
         {"value": "not-numeric"},
         {"value": "NaN"},
-        {"unit": ""},
     ],
 )
 def test_rejects_invalid_source_rows(tmp_path, changes):
@@ -105,6 +104,33 @@ def test_rejects_invalid_source_rows(tmp_path, changes):
     _write(source, [_row(**changes)])
     with pytest.raises(ValueError):
         load_faostat_food_balances(source)
+
+
+def test_preserves_records_with_unspecified_source_unit(tmp_path):
+    source = tmp_path / "faostat.csv"
+    row = _row(
+        item_code="2901",
+        item="Grand Total",
+        element_code="504",
+        element="Sourcing Flexibility Indicator (calories)",
+        year="2019",
+        unit="",
+        value="0.920000",
+    )
+    _write(source, [row])
+
+    dataset, _ = load_faostat_food_balances(source)
+    assert len(dataset.records) == 1
+    assert dataset.records[0].unit == ""
+
+    output = tmp_path / "derived" / "food_balances.csv"
+    manifest = tmp_path / "derived" / "manifest.json"
+    report = import_faostat_food_balances_streaming(
+        source, observations_path=output, manifest_path=manifest
+    )
+    loaded = load_normalized_food_balances(output)
+    assert report.records_written == 1
+    assert loaded.records[0].unit == ""
 
 
 def test_rejects_duplicate_observations(tmp_path):
@@ -142,7 +168,6 @@ def test_normalized_loader_rejects_empty_file(tmp_path):
     output.write_text(",".join(OUTPUT_COLUMNS) + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="at least one record"):
         load_normalized_food_balances(output)
-
 
 
 def test_streaming_import_writes_normalized_data_and_manifest(tmp_path):
@@ -189,3 +214,33 @@ def test_streaming_import_rejects_duplicate_and_does_not_leave_output(tmp_path):
 
     assert not output.exists()
     assert not manifest.exists()
+
+
+def test_normalizes_apostrophe_prefixed_m49_codes_and_preserves_leading_zeros(
+    tmp_path,
+):
+    source = tmp_path / "faostat.csv"
+    _write(source, [_row(area_code="'004")])
+
+    dataset, _ = load_faostat_food_balances(source)
+    record = dataset.records[0]
+
+    assert record.area_code_m49 == "004"
+    assert record.region_id == "UN_M49:004"
+
+
+def test_streaming_import_normalizes_apostrophe_prefixed_m49_codes(tmp_path):
+    source = tmp_path / "faostat.csv"
+    _write(source, [_row(area_code="'004")])
+    output = tmp_path / "derived" / "food_balances.csv"
+    manifest = tmp_path / "derived" / "manifest.json"
+
+    import_faostat_food_balances_streaming(
+        source,
+        observations_path=output,
+        manifest_path=manifest,
+    )
+
+    record = load_normalized_food_balances(output).records[0]
+    assert record.area_code_m49 == "004"
+    assert record.region_id == "UN_M49:004"
