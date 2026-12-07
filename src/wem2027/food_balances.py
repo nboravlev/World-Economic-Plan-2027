@@ -25,7 +25,7 @@ OUTPUT_COLUMNS = [
 ]
 
 COLUMN_ALIASES = {
-    "area_code_m49": ("Area Code (M49)", "Area Code M49", "Area Code"),
+    "area_code_m49": ("Area Code (M49)", "Area Code M49"),
     "area": ("Area",), "item_code": ("Item Code",), "item": ("Item",),
     "element_code": ("Element Code",), "element": ("Element",), "year": ("Year",),
     "unit": ("Unit",), "value": ("Value",), "flag": ("Flag",),
