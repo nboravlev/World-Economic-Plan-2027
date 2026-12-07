@@ -3,8 +3,7 @@
 A transparent, data-driven framework for assessing whether the world economy can provide a decent baseline of goods and services to the global population in 2027.
 
 ## Status
-
-Research and prototype stage. The Streamlit interface provides two separate views: a clearly labelled synthetic regional-balance demonstration and an empirical population explorer based on UN WPP 2024 projections for 2027. The population view is not a complete supply-demand balance. No results are a validated global economic plan until calibrated against traceable statistical sources and independently reviewed.
+Research and prototype stage. The Streamlit interface provides two separate views: a clearly labelled synthetic regional-balance demonstration and an empirical population explorer based on UN WPP 2024 projections for 2027. The population view is not a complete supply-demand balance. FAOSTAT food-balance ingestion is implemented but awaits import and validation of the downloaded source release. No results are a validated global economic plan until calibrated against traceable statistical sources and independently reviewed.
 
 ## Principles
 
@@ -35,8 +34,8 @@ Synthetic data may test software and demonstrate the interface, but must be visi
 
 ## Run the web interface
 
-See [docs/RUNNING.md](docs/RUNNING.md) for server setup, `.env` configuration, Docker deployment, tests and data-ingestion examples. See [docs/EMPIRICAL_POPULATION_EXPLORER.md](docs/EMPIRICAL_POPULATION_EXPLORER.md) for the empirical population view and its scope.
+See [docs/RUNNING.md](docs/RUNNING.md) for server setup, .env configuration, Docker deployment, tests and data-ingestion examples. See [docs/EMPIRICAL_POPULATION_EXPLORER.md](docs/EMPIRICAL_POPULATION_EXPLORER.md) for the empirical population view and its scope. See [docs/FAOSTAT_FOOD_BALANCES.md](docs/FAOSTAT_FOOD_BALANCES.md) for the FAOSTAT importer and its accounting limitations.
 
 ## Development workflow
 
-Changes are developed on feature branches and submitted as pull requests to `main`. The methodology, data policy and model specification are documented under `docs/`.
+Changes are developed on feature branches and submitted as pull requests to main. The methodology, data policy and model specification are documented under docs/.

@@ -16,16 +16,16 @@ sources:
 
   - source_id: FAOSTAT_FOOD_BALANCES
     provider: Food and Agriculture Organization of the United Nations
-    dataset: Food Balances (2010-) and Supply Utilization Accounts (2010-)
+    dataset: Food Balances (2010-), November 2026 release
     domain: food
     url: https://www.fao.org/faostat/en/#data/FBS
-    geographic_coverage: 181 countries in the November 2026 food-balance release
+    geographic_coverage: 181 countries plus aggregate areas; verify exact coverage in each downloaded release
     temporal_coverage: 2010-2024
     intended_use: Commodity supply, utilization, trade and food availability
-    evidence_class: observed
+    evidence_class: estimated
     access: FAOSTAT portal, API and bulk download; verify terms for intended redistribution
-    integration_status: planned
-    notes: Food availability is not equivalent to household-level intake or nutritional adequacy.
+    integration_status: importer_implemented_pending_real_data_import_and_validation
+    notes: Source flags are retained per row. The harmonized food-balance accounts may include estimates and imputations. Preserve native units; exclude aggregate areas before country-level summation. Food availability is not household-level intake or nutritional adequacy.
 
   - source_id: FAO_AQUASTAT
     provider: Food and Agriculture Organization of the United Nations
