@@ -446,6 +446,7 @@ def import_faostat_food_balances_streaming(
     """
     import sqlite3
     import tempfile
+    from contextlib import closing
 
     if (
         not isinstance(start_year, int)
@@ -487,7 +488,7 @@ def import_faostat_food_balances_streaming(
             f".{manifest_file.name}.tmp"
         )
         try:
-            with sqlite3.connect(database_path) as connection:
+            with closing(sqlite3.connect(database_path)) as connection:
                 connection.execute("PRAGMA journal_mode=OFF")
                 connection.execute("PRAGMA synchronous=OFF")
                 connection.execute(
@@ -637,6 +638,7 @@ def import_faostat_food_balances_streaming(
                         elements.add(element_code)
                         flags[record.flag or "(blank)"] += 1
 
+                connection.commit()
                 if records_written == 0:
                     raise ValueError(
                         "No FAOSTAT records found in the requested year range"
