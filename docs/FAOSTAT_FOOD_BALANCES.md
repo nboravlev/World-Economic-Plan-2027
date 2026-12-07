@@ -10,16 +10,35 @@ and derived products.
 
 Official source: https://www.fao.org/faostat/en/#data/FBS
 
+Official bulk catalogue: https://bulks-faostat.fao.org/production/datasets_E.json
+
+The 23 November 2026 catalogue entry identifies the normalized archive
+`FoodBalanceSheets_E_All_Data_(Normalized).zip`, updated on 2026-11-23.
+The catalogue reports 5,399,213 source rows and a compressed size of 63,304 KB.
+The archive contains the normalized long-format CSV and supporting code lists.
+
 The import is intentionally separate from population demand, the synthetic
 demonstration and the optimization model. It does not claim that food balance
 availability is household intake or proof of nutritional adequacy.
 
 ## Download and run
 
-Download the Food Balances (2010-) bulk CSV from FAOSTAT. Keep the downloaded
-source file outside Git, for example under data/raw/.
+Download the official normalized archive and extract it outside Git:
 
-    python -m wem2027.food_balances data/raw/FAOSTAT_Food_Balances.csv
+    mkdir -p data/raw/faostat_food_balances
+    curl -fL --retry 3 -o 'data/raw/faostat_food_balances/FoodBalanceSheets_E_All_Data_(Normalized).zip' \
+      'https://bulks-faostat.fao.org/production/FoodBalanceSheets_E_All_Data_(Normalized).zip'
+    unzip -o 'data/raw/faostat_food_balances/FoodBalanceSheets_E_All_Data_(Normalized).zip' \
+      -d data/raw/faostat_food_balances
+
+Run the importer against the extracted normalized CSV (the archive's main CSV
+has the same basename as the ZIP):
+
+    python -m wem2027.food_balances \
+      'data/raw/faostat_food_balances/FoodBalanceSheets_E_All_Data_(Normalized).csv'
+
+The command-line importer streams records to disk. Duplicate-key validation is
+performed in a temporary SQLite database, avoiding a large in-memory record list.
 
 The default period is 2010–2024. To import a narrower period:
 

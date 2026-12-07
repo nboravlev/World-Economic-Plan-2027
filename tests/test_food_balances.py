@@ -6,6 +6,7 @@ import pytest
 from wem2027.food_balances import (
     load_faostat_food_balances,
     load_normalized_food_balances,
+    import_faostat_food_balances_streaming,
     write_food_balance_outputs,
 )
 
@@ -141,3 +142,50 @@ def test_normalized_loader_rejects_empty_file(tmp_path):
     output.write_text(",".join(OUTPUT_COLUMNS) + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="at least one record"):
         load_normalized_food_balances(output)
+
+
+
+def test_streaming_import_writes_normalized_data_and_manifest(tmp_path):
+    source = tmp_path / "faostat.csv"
+    _write(source, [
+        _row(),
+        _row(element_code="5611", element="Import Quantity", value="12.5", flag="E"),
+        _row(year="2009", value="999"),
+        _row(value=""),
+    ])
+    output = tmp_path / "derived" / "food_balances.csv"
+    manifest = tmp_path / "derived" / "manifest.json"
+
+    report = import_faostat_food_balances_streaming(
+        source,
+        observations_path=output,
+        manifest_path=manifest,
+        retrieved_at="2026-12-07T10:00:00+00:00",
+    )
+
+    loaded = load_normalized_food_balances(output)
+    manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
+    assert report.records_written == 2
+    assert report.rows_skipped_missing_value == 1
+    assert report.area_count == 1
+    assert len(loaded.records) == 2
+    assert manifest_data["records_written"] == 2
+    assert manifest_data["raw_file_sha256"] == report.raw_file_sha256
+
+
+def test_streaming_import_rejects_duplicate_and_does_not_leave_output(tmp_path):
+    source = tmp_path / "faostat.csv"
+    row = _row()
+    _write(source, [row, row])
+    output = tmp_path / "derived" / "food_balances.csv"
+    manifest = tmp_path / "derived" / "manifest.json"
+
+    with pytest.raises(ValueError, match="Duplicate"):
+        import_faostat_food_balances_streaming(
+            source,
+            observations_path=output,
+            manifest_path=manifest,
+        )
+
+    assert not output.exists()
+    assert not manifest.exists()
