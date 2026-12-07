@@ -74,7 +74,7 @@ class FoodBalanceRecord:
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{field_name} must be a non-empty string")
         if not isinstance(self.unit, str):
-            raise ValueError("unit must be a string; empty source units are allowed")
+            raise TypeError("unit must be a string; empty source units are allowed")
         if not self.area_code_m49.isdigit():
             raise ValueError("area_code_m49 must contain digits only")
         if self.region_id != f"UN_M49:{int(self.area_code_m49):03d}":
