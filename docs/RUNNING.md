@@ -92,6 +92,21 @@ python -m ruff check .
 streamlit run app.py
 ```
 
+## 8. Profile imported FAOSTAT food balances
+
+After importing the FAOSTAT Food Balances bulk CSV, generate the coverage and quality report:
+
+```bash
+docker compose run --rm wem2027 -m wem2027.food_balance_profile \
+  data/derived/food_balances_2010_2024.csv \
+  --manifest data/derived/food_balances_2010_2024_manifest.json \
+  --output-dir data/derived/food_balance_profile
+```
+
+The profiler streams the normalized CSV and writes a JSON report plus CSV summaries for geographies, items, elements, units, flags, years and geography-by-year coverage. It also checks repeated observation IDs, including collisions caused by differing units. It does not modify the source CSV.
+
+See [FOOD_BALANCE_PROFILING.md](FOOD_BALANCE_PROFILING.md) for interpretation rules and limitations.
+
 ## Current application limitations
 
 - The synthetic optimizer demonstration covers one product, three fictional regions and one time period.
