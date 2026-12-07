@@ -97,7 +97,6 @@ def test_rejects_missing_required_column(tmp_path):
         {"area_code": "not-a-code"},
         {"value": "not-numeric"},
         {"value": "NaN"},
-        {"unit": ""},
     ],
 )
 def test_rejects_invalid_source_rows(tmp_path, changes):
@@ -105,6 +104,33 @@ def test_rejects_invalid_source_rows(tmp_path, changes):
     _write(source, [_row(**changes)])
     with pytest.raises(ValueError):
         load_faostat_food_balances(source)
+
+
+def test_preserves_records_with_unspecified_source_unit(tmp_path):
+    source = tmp_path / "faostat.csv"
+    row = _row(
+        item_code="2901",
+        item="Grand Total",
+        element_code="504",
+        element="Sourcing Flexibility Indicator (calories)",
+        year="2019",
+        unit="",
+        value="0.920000",
+    )
+    _write(source, [row])
+
+    dataset, _ = load_faostat_food_balances(source)
+    assert len(dataset.records) == 1
+    assert dataset.records[0].unit == ""
+
+    output = tmp_path / "derived" / "food_balances.csv"
+    manifest = tmp_path / "derived" / "manifest.json"
+    report = import_faostat_food_balances_streaming(
+        source, observations_path=output, manifest_path=manifest
+    )
+    loaded = load_normalized_food_balances(output)
+    assert report.records_written == 1
+    assert loaded.records[0].unit == ""
 
 
 def test_rejects_duplicate_observations(tmp_path):
