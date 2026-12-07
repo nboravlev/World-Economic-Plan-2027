@@ -4,9 +4,9 @@ import json
 import pytest
 
 from wem2027.food_balances import (
+    import_faostat_food_balances_streaming,
     load_faostat_food_balances,
     load_normalized_food_balances,
-    import_faostat_food_balances_streaming,
     write_food_balance_outputs,
 )
 
@@ -144,7 +144,6 @@ def test_normalized_loader_rejects_empty_file(tmp_path):
         load_normalized_food_balances(output)
 
 
-
 def test_streaming_import_writes_normalized_data_and_manifest(tmp_path):
     source = tmp_path / "faostat.csv"
     _write(source, [
@@ -189,7 +188,6 @@ def test_streaming_import_rejects_duplicate_and_does_not_leave_output(tmp_path):
 
     assert not output.exists()
     assert not manifest.exists()
-
 
 
 def test_normalizes_apostrophe_prefixed_m49_codes_and_preserves_leading_zeros(
