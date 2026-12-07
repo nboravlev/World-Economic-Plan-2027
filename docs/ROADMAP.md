@@ -17,7 +17,9 @@
 - [x] Run and reconcile the UN WPP 2024 population import for 2027 using the selected release files.
 - [x] Add validated population observation loader and regional per-capita demand baseline.
 - [x] Add empirical population explorer to Streamlit, isolated from synthetic optimization data.
-- [ ] Import and reconcile FAOSTAT food balances (2010–2024).
+- [x] Implement FAOSTAT Food Balances (2010-) importer, normalized output and source manifest.
+- [ ] Download, import and reconcile the FAOSTAT 2010–2024 release on the project server.
+- [ ] Map FAOSTAT elements and products into explicit physical balance categories.
 - [ ] Quantified nutrition and food commodity basket.
 - [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.
 - [ ] Select a licence-cleared energy dataset and import energy balances.
