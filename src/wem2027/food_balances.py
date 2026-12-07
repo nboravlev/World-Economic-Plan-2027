@@ -170,6 +170,14 @@ def _cell(row: dict[str, str], columns: dict[str, str], key: str) -> str:
     return (row.get(column, "") or "").strip() if column else ""
 
 
+def _normalize_m49_code(raw_code: str) -> str:
+    """Normalize FAOSTAT text-formatted M49 codes such as apostrophe-004."""
+    code = raw_code.strip().removeprefix("'").strip()
+    if not code.isdigit():
+        raise ValueError(f"Invalid UN M49 area code: {raw_code!r}")
+    return f"{int(code):03d}"
+
+
 def load_faostat_food_balances(
     path: str | Path,
     *,
@@ -236,16 +244,21 @@ def load_faostat_food_balances(
             if not value.is_finite():
                 raise ValueError(f"Non-finite Value at CSV row {row_number}")
 
-            area_code = _cell(row, columns, "area_code_m49")
+            raw_area_code = _cell(row, columns, "area_code_m49")
+            try:
+                area_code = _normalize_m49_code(raw_area_code)
+            except ValueError as exc:
+                raise ValueError(
+                    f"Invalid Area Code (M49) at CSV row {row_number}: "
+                    f"{raw_area_code!r}"
+                ) from exc
             area = _cell(row, columns, "area")
             item_code = _cell(row, columns, "item_code")
             item = _cell(row, columns, "item")
             element_code = _cell(row, columns, "element_code")
             element = _cell(row, columns, "element")
             unit = _cell(row, columns, "unit")
-            if not area_code.isdigit() or not all(
-                (area, item_code, item, element_code, element, unit)
-            ):
+            if not all((area, item_code, item, element_code, element, unit)):
                 raise ValueError(
                     f"Missing or invalid identifier/metadata at CSV row {row_number}"
                 )
@@ -257,7 +270,7 @@ def load_faostat_food_balances(
             record = FoodBalanceRecord(
                 observation_id=observation_id,
                 region_id=region_id,
-                area_code_m49=str(int(area_code)),
+                area_code_m49=area_code,
                 area=area,
                 item_code=item_code,
                 item=item,
@@ -550,14 +563,21 @@ def import_faostat_food_balances_streaming(
                                 f"Non-finite Value at CSV row {row_number}"
                             )
 
-                        area_code = _cell(row, columns, "area_code_m49")
+                        raw_area_code = _cell(row, columns, "area_code_m49")
+                        try:
+                            area_code = _normalize_m49_code(raw_area_code)
+                        except ValueError as exc:
+                            raise ValueError(
+                                f"Invalid Area Code (M49) at CSV row "
+                                f"{row_number}: {raw_area_code!r}"
+                            ) from exc
                         area = _cell(row, columns, "area")
                         item_code = _cell(row, columns, "item_code")
                         item = _cell(row, columns, "item")
                         element_code = _cell(row, columns, "element_code")
                         element = _cell(row, columns, "element")
                         unit = _cell(row, columns, "unit")
-                        if not area_code.isdigit() or not all(
+                        if not all(
                             (area, item_code, item, element_code, element, unit)
                         ):
                             raise ValueError(
@@ -572,7 +592,7 @@ def import_faostat_food_balances_streaming(
                                 f"{element_code}_{year}"
                             ),
                             region_id=region_id,
-                            area_code_m49=str(int(area_code)),
+                            area_code_m49=area_code,
                             area=area,
                             item_code=item_code,
                             item=item,
