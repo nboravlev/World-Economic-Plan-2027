@@ -15,7 +15,6 @@ import tempfile
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TextIO
 
 REQUIRED_COLUMNS = {
     "observation_id",
@@ -78,7 +77,6 @@ def profile_food_balances(
     element_names: dict[str, set[str]] = {}
     unit_values_by_element: dict[tuple[str, str], set[str]] = {}
     empty_unit_rows = 0
-    invalid_values = 0
     records = 0
     min_year: int | None = None
     max_year: int | None = None
@@ -134,7 +132,6 @@ def profile_food_balances(
                             f"Invalid year/value in normalized CSV row {row_number}"
                         ) from exc
                     if not 1900 <= year <= 2200 or not math.isfinite(value):
-                        invalid_values += 1
                         raise ValueError(
                             f"Out-of-range year or non-finite value in row {row_number}"
                         )
