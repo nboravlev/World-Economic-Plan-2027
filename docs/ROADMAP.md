@@ -18,6 +18,7 @@
 - [x] Add validated population observation loader and regional per-capita demand baseline.
 - [x] Add empirical population explorer to Streamlit, isolated from synthetic optimization data.
 - [x] Implement FAOSTAT Food Balances (2010-) importer, normalized output and source manifest.
+- [x] Add streaming import and disk-backed duplicate validation for the full FAOSTAT bulk file.
 - [ ] Download, import and reconcile the FAOSTAT 2010–2024 release on the project server.
 - [ ] Map FAOSTAT elements and products into explicit physical balance categories.
 - [ ] Quantified nutrition and food commodity basket.
