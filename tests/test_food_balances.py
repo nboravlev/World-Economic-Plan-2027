@@ -70,6 +70,19 @@ def test_import_preserves_negative_values_and_native_units(tmp_path):
     assert dataset.records[0].unit == "tonnes"
 
 
+@pytest.mark.parametrize(
+    ("start_year", "end_year"),
+    [(True, 2024), (2010, False), (2010.5, 2024), ("2010", 2024)],
+)
+def test_rejects_non_integer_year_bounds(tmp_path, start_year, end_year):
+    source = tmp_path / "faostat.csv"
+    _write(source, [_row()])
+    with pytest.raises(TypeError, match="year bounds must be integers"):
+        load_faostat_food_balances(
+            source, start_year=start_year, end_year=end_year
+        )
+
+
 def test_rejects_missing_required_column(tmp_path):
     source = tmp_path / "faostat.csv"
     source.write_text("Area,Year,Value\nAfghanistan,2020,1\n", encoding="utf-8")
