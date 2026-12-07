@@ -258,7 +258,7 @@ def load_faostat_food_balances(
             element_code = _cell(row, columns, "element_code")
             element = _cell(row, columns, "element")
             unit = _cell(row, columns, "unit")
-            if not all((area, item_code, item, element_code, element, unit)):
+            if not all((area, item_code, item, element_code, element)):
                 raise ValueError(
                     f"Missing or invalid identifier/metadata at CSV row {row_number}"
                 )
@@ -577,9 +577,7 @@ def import_faostat_food_balances_streaming(
                         element_code = _cell(row, columns, "element_code")
                         element = _cell(row, columns, "element")
                         unit = _cell(row, columns, "unit")
-                        if not all(
-                            (area, item_code, item, element_code, element, unit)
-                        ):
+                        if not all((area, item_code, item, element_code, element)):
                             raise ValueError(
                                 "Missing or invalid identifier/metadata at "
                                 f"CSV row {row_number}"
