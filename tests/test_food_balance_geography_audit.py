@@ -1,6 +1,8 @@
 import csv
 import json
 
+import pytest
+
 from wem2027.food_balance_geography_audit import audit_food_balance_geography
 
 
@@ -162,8 +164,6 @@ def test_audit_rejects_source_code_missing_from_reconciliation(tmp_path):
             "reference_year": "2020", "value": "1", "unit": "tonnes",
         }],
     )
-
-    import pytest
 
     with pytest.raises(ValueError, match="absent from reconciliation"):
         audit_food_balance_geography(
