@@ -135,3 +135,21 @@ The command creates a code-keyed UN M49 hierarchy, a per-geography FAOSTAT class
 - The empirical view covers projected population only; it does not yet model production, resources, trade, inventories, labour, prices or shortages.
 - No authentication or HTTPS layer is built into the application.
 - No automatic third-party data download, backup or synchronization.
+
+## 10. Audit FAOSTAT geography coverage and aggregates
+
+After completing the UN M49 reconciliation in section 9, run the coverage and aggregate consistency audit:
+
+```bash
+docker compose run --rm wem2027 \
+  -m wem2027.food_balance_geography_audit \
+  data/derived/food_balances_2010_2024.csv \
+  data/derived/food_balance_geography \
+  --output-dir data/derived/food_balance_geography_audit
+```
+
+The audit reports how many M49 country/areas appear in the FAOSTAT source, their year coverage, unmatched codes, and comparisons between published aggregates and the sum of their M49 member country/area records. It uses SQLite for bounded-memory processing of the multi-million-row source file.
+
+Inspect `faostat_geography_audit.json` first, then the coverage, unmatched and aggregate summary CSVs. Use `faostat_aggregate_comparisons.csv` to investigate differences by item, element, year and source unit. Comparisons are diagnostic only: do not treat every difference as an error or use them to overwrite source values. Review element semantics and member coverage before constructing a physical balance.
+
+See [FOOD_BALANCE_GEOGRAPHY.md](FOOD_BALANCE_GEOGRAPHY.md) for the comparison method and caveats.

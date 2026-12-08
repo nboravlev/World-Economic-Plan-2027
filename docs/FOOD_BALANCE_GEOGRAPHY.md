@@ -48,3 +48,29 @@ Use `country_or_area` rows for country/area-level analyses. Keep aggregate rows 
 A country/area classification is not the same as sovereign-state status: M49 includes territories and other areas. The model should retain the source's country-or-area concept instead of relabelling every row as an independent country.
 
 M49 nomenclature changes over time. This parser uses the downloaded current snapshot, not a historical code list for every year in the FAOSTAT series. Codes that do not match remain visible for explicit review. For longitudinal analysis, version and retain each M49 snapshot used.
+
+## Coverage and aggregate consistency audit
+
+After the geography reconciliation, run the diagnostic audit:
+
+```bash
+docker compose run --rm wem2027 \
+  -m wem2027.food_balance_geography_audit \
+  data/derived/food_balances_2010_2024.csv \
+  data/derived/food_balance_geography \
+  --output-dir data/derived/food_balance_geography_audit
+```
+
+The audit creates:
+
+- `faostat_country_area_coverage.csv` — every country/area in the downloaded M49 snapshot, whether it appears in FAOSTAT, source record count and years represented;
+- `faostat_unmatched_geographies.csv` — the eight (or current release-specific number of) unmatched FAOSTAT codes, retained for manual review;
+- `faostat_aggregate_summary.csv` — comparison coverage and discrepancy counts for each published aggregate;
+- `faostat_aggregate_comparisons.csv` — row-level comparisons keyed by item code, element code, year and exact source unit;
+- `faostat_geography_audit.json` — overall coverage and comparison summary, tolerances and methodological caveats.
+
+The country/area coverage denominator is the complete country/area list in the current M49 snapshot. A geography is considered present if it has at least one FAOSTAT observation during 2010–2024; this does not imply that every item is available in every year. The annual coverage fields show the number and span of years with any observation.
+
+For each M49 aggregate, the audit sums country/area records assigned to that parent in the M49 hierarchy and compares the sum with the published aggregate for matching item, element, year and unit. It also reports how many member geographies contribute to each comparison and how many member-only keys have no corresponding aggregate record. Unmatched codes are excluded from all sums.
+
+These comparisons are diagnostics, not automatic error flags. Differences may be caused by missing country observations, source estimation methods, confidentiality or FAOSTAT aggregation rules. Some elements may not be conceptually additive at all. Review results by element and unit before using them in a physical balance. The audit never overwrites or adjusts FAOSTAT source values.
