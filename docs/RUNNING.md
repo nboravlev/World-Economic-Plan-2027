@@ -107,6 +107,28 @@ The profiler streams the normalized CSV and writes a JSON report plus CSV summar
 
 See [FOOD_BALANCE_PROFILING.md](FOOD_BALANCE_PROFILING.md) for interpretation rules and limitations.
 
+## 9. Reconcile FAOSTAT geography codes
+
+Download the current official UN M49 overview snapshot:
+
+```bash
+mkdir -p data/raw
+curl -L 'https://unstats.un.org/unsd/methodology/m49/overview/' \
+  -o data/raw/un_m49_overview.html
+```
+
+Then reconcile the normalized FAOSTAT geography codes:
+
+```bash
+docker compose run --rm wem2027 \
+  -m wem2027.food_balance_geography \
+  data/derived/food_balances_2010_2024.csv \
+  data/raw/un_m49_overview.html \
+  --output-dir data/derived/food_balance_geography
+```
+
+The command creates a code-keyed UN M49 hierarchy, a per-geography FAOSTAT classification, an unmatched-code list and a JSON summary with the source snapshot checksum. It does not join by name or guess the class of unmatched codes. Review the unmatched file before using country/area-only totals. See [FOOD_BALANCE_GEOGRAPHY.md](FOOD_BALANCE_GEOGRAPHY.md).
+
 ## Current application limitations
 
 - The synthetic optimizer demonstration covers one product, three fictional regions and one time period.

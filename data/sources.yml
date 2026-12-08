@@ -27,6 +27,19 @@ sources:
     integration_status: importer_implemented_pending_real_data_import_and_validation
     notes: Source flags are retained per row. The harmonized food-balance accounts may include estimates and imputations. Preserve native units; exclude aggregate areas before country-level summation. Food availability is not household-level intake or nutritional adequacy.
 
+  - source_id: UN_M49
+    provider: United Nations Statistics Division
+    dataset: Standard country or area codes for statistical use (M49), overview
+    domain: geography
+    url: https://unstats.un.org/unsd/methodology/m49/overview/
+    geographic_coverage: Global country/area and geographic hierarchy
+    temporal_coverage: Current published nomenclature at retrieval time
+    intended_use: Classify FAOSTAT geography records by exact M49 code and attach official names and regional hierarchy
+    evidence_class: observed
+    access: Public official reference page
+    integration_status: html_snapshot_parser_implemented_pending_real_data_reconciliation
+    notes: The source snapshot is retained with a SHA-256 digest in the reconciliation report. Codes are matched exactly; unmatched or historical codes remain unclassified. Country/area rows are distinguished from global, regional, subregional and intermediate-region aggregates.
+
   - source_id: FAO_AQUASTAT
     provider: Food and Agriculture Organization of the United Nations
     dataset: AQUASTAT country statistics
