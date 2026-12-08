@@ -2,11 +2,11 @@ import csv
 
 import pytest
 
+from wem2027.food_balances import OUTPUT_COLUMNS
 from wem2027.food_balance_geography import (
     _parse_m49_html,
     reconcile_food_balance_geographies,
 )
-from wem2027.food_balances import OUTPUT_COLUMNS
 
 
 M49_HTML = """<!doctype html>
