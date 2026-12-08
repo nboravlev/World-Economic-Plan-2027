@@ -12,7 +12,7 @@ import json
 import math
 import sqlite3
 import tempfile
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -373,7 +373,7 @@ def audit_food_balance_geography(
         "country_or_area_coverage_share": (
             present_count / total_country_area_count if total_country_area_count else 0.0
         ),
-        "country_or_area_with_full_period_coverage": sum(
+        "country_or_area_with_all_15_years_present": sum(
             int(row["observed_year_count"]) == 15 for row in country_coverage_rows
         ),
         "unmatched_geographies": len(unmatched_rows),
