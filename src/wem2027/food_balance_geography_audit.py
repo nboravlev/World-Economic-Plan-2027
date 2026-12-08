@@ -100,7 +100,7 @@ def audit_food_balance_geography(
             "official_name": country["official_name"],
             "iso_alpha2": country["iso_alpha2"],
             "iso_alpha3": country["iso_alpha3"],
-            "faostat_present": str(observed is not None).lower(),
+            "faostat_present": str(country["m49_code"] in present_country_codes).lower(),
             "faostat_area": observed["faostat_area"] if observed else "",
             "record_count": observed["record_count"] if observed else 0,
             "observed_year_count": 0,
