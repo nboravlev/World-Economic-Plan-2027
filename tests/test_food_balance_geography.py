@@ -8,7 +8,6 @@ from wem2027.food_balance_geography import (
 )
 from wem2027.food_balances import OUTPUT_COLUMNS
 
-
 M49_HTML = """<!doctype html>
 <html><body>
 <table>
