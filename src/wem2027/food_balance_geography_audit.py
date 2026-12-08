@@ -68,6 +68,11 @@ def audit_food_balance_geography(
 
     crosswalk = _read_csv(reconciliation / "un_m49_geography_crosswalk.csv")
     reconciled = _read_csv(reconciliation / "faostat_geography_reconciliation.csv")
+    reconciliation_report_path = reconciliation / "faostat_geography_reconciliation.json"
+    reconciliation_report = (
+        json.loads(reconciliation_report_path.read_text(encoding="utf-8"))
+        if reconciliation_report_path.exists() else {}
+    )
     if not crosswalk or not reconciled:
         raise ValueError("Geography crosswalk and reconciliation must not be empty")
 
@@ -84,6 +89,8 @@ def audit_food_balance_geography(
     present_country_codes = {
         code for code, row in geography_by_code.items()
         if row["classification"] == "country_or_area"
+        and code in crosswalk_by_code
+        and crosswalk_by_code[code]["classification"] == "country_or_area"
     }
     country_coverage_rows = []
     for country in sorted(country_rows, key=lambda row: row["m49_code"]):
@@ -367,6 +374,8 @@ def audit_food_balance_geography(
         "generated_at": datetime.now(UTC).isoformat(),
         "food_balance_input": str(source),
         "reconciliation_dir": str(reconciliation),
+        "un_m49_source_sha256": reconciliation_report.get("un_m49_source_sha256"),
+        "unmatched_geography_codes": [row["area_code_m49"] for row in unmatched_rows],
         "record_count": sum(int(row["record_count"]) for row in reconciled),
         "m49_country_or_area_count": total_country_area_count,
         "faostat_country_or_area_count": present_count,
@@ -374,7 +383,8 @@ def audit_food_balance_geography(
             present_count / total_country_area_count if total_country_area_count else 0.0
         ),
         "country_or_area_with_all_15_years_present": sum(
-            int(row["observed_year_count"]) == 15 for row in country_coverage_rows
+            years_by_country.get(row["m49_code"], set()) == set(range(2010, 2025))
+            for row in country_coverage_rows
         ),
         "unmatched_geographies": len(unmatched_rows),
         "aggregate_geographies": len(aggregate_classes),
