@@ -402,19 +402,19 @@ def audit_food_balance_geography(
             "absolute": ABSOLUTE_TOLERANCE,
         },
         "methodology_notes": [
-            "Country/area coverage means at least one FAOSTAT record during 2010-2024; "
-            "it does not imply complete item/year coverage.",
+            ("Country/area coverage means at least one FAOSTAT record during 2010-2024; "
+             "it does not imply complete item/year coverage."),
             "The denominator is the set of country_or_area entries in the downloaded "
             "current UN M49 snapshot, not a sovereignty list.",
-            "Aggregate comparisons match item code, element code, year and exact source "
-            "unit. No unit conversions are performed.",
-            "Country/area sums are diagnostics only. Differences may reflect missing "
-            "country observations, estimation methods, confidentiality, or source "
-            "aggregation rules; they are not automatically errors.",
-            "Only M49 country_or_area members with an explicit hierarchy code are "
-            "included. Unmatched geographies are excluded from all sums.",
-            "The report does not determine whether an element is conceptually additive; "
-            "interpret comparisons by element before using them in a physical balance.",
+            ("Aggregate comparisons match item code, element code, year and exact source "
+             "unit. No unit conversions are performed."),
+            ("Country/area sums are diagnostics only. Differences may reflect missing "
+             "country observations, estimation methods, confidentiality, or source "
+             "aggregation rules; they are not automatically errors."),
+            ("Only M49 country_or_area members with an explicit hierarchy code are "
+             "included. Unmatched geographies are excluded from all sums."),
+            ("The report does not determine whether an element is conceptually additive; "
+             "interpret comparisons by element before using them in a physical balance."),
         ],
         "outputs": {
             "country_area_coverage": "faostat_country_area_coverage.csv",
