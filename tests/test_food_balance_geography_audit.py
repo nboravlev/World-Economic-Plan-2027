@@ -5,7 +5,6 @@ import pytest
 
 from wem2027.food_balance_geography_audit import audit_food_balance_geography
 
-
 CROSSWALK_FIELDS = [
     "m49_code", "official_name", "classification", "iso_alpha2", "iso_alpha3",
     "global_code", "global_name", "region_code", "region_name",
