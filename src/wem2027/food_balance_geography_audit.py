@@ -404,8 +404,8 @@ def audit_food_balance_geography(
         "methodology_notes": [
             ("Country/area coverage means at least one FAOSTAT record during 2010-2024; "
              "it does not imply complete item/year coverage."),
-            "The denominator is the set of country_or_area entries in the downloaded "
-            "current UN M49 snapshot, not a sovereignty list.",
+            ("The denominator is the set of country_or_area entries in the downloaded "
+             "current UN M49 snapshot, not a sovereignty list."),
             ("Aggregate comparisons match item code, element code, year and exact source "
              "unit. No unit conversions are performed."),
             ("Country/area sums are diagnostics only. Differences may reflect missing "
