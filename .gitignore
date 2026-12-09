@@ -14,3 +14,7 @@ venv/
 # Downloaded source data and generated outputs (keep templates tracked).
 data/raw/
 data/derived/
+
+# Local FAOSTAT classification inputs and audit reports
+faostat_classification_inputs.tar.gz
+food_balance_audit_reports.tar.gz
