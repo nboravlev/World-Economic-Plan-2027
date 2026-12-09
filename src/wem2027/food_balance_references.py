@@ -242,6 +242,9 @@ def select_conversion_factor(
     input_code_system: str,
     output_item_code: str,
     output_code_system: str,
+    factor_type: str,
+    input_unit: str,
+    output_unit: str,
     reference_year: int,
     geography_code: str,
 ) -> ConversionFactor:
@@ -259,6 +262,9 @@ def select_conversion_factor(
         and factor.input_code_system == input_code_system
         and factor.output_item_code == output_item_code
         and factor.output_code_system == output_code_system
+        and factor.factor_type == factor_type
+        and factor.input_unit == input_unit
+        and factor.output_unit == output_unit
         and factor.geography_code in {geography_code, "*"}
         and (factor.valid_from_year is None or factor.valid_from_year <= reference_year)
         and (factor.valid_to_year is None or reference_year <= factor.valid_to_year)
