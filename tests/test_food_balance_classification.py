@@ -76,22 +76,21 @@ def test_country_and_aggregate_geographies_cannot_be_mixed():
     assert not allowed
 
 
-
 def test_profile_classification_writes_item_and_element_catalogs(tmp_path):
     item_input = tmp_path / "items.csv"
     item_input.write_text(
-        "item_code,item,record_count,distinct_names_for_code\\n"
-        '2501,Population,12,1\\n'
-        '2511,"Wheat and products",20,1\\n'
-        '2905,"Cereals - Excluding Beer",30,1\\n'
-        '999999,Unknown,1,1\\n',
+        "item_code,item,record_count,distinct_names_for_code\n"
+        '2501,Population,12,1\n'
+        '2511,"Wheat and products",20,1\n'
+        '2905,"Cereals - Excluding Beer",30,1\n'
+        '999999,Unknown,1,1\n',
         encoding="utf-8",
     )
     element_input = tmp_path / "elements.csv"
     element_input.write_text(
-        "element_code,element,record_count,distinct_units_for_element\\n"
-        "5511,Production,10,1\\n"
-        "5301,Domestic supply quantity,10,1\\n",
+        "element_code,element,record_count,distinct_units_for_element\n"
+        "5511,Production,10,1\n"
+        "5301,Domestic supply quantity,10,1\n",
         encoding="utf-8",
     )
 
