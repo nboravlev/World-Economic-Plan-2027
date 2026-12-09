@@ -183,6 +183,9 @@ def test_nonvalidated_factors_are_never_selected(tmp_path, status):
             input_code_system="FAOSTAT_FBS",
             output_item_code="WHEAT",
             output_code_system="FAOSTAT_FBS",
+            factor_type="primary_equivalent",
+            input_unit="tonnes flour",
+            output_unit="tonnes wheat",
             reference_year=2025,
             geography_code="036",
         )
@@ -219,6 +222,9 @@ def test_overlapping_validated_factors_at_same_scope_are_ambiguous(tmp_path):
             input_code_system="FAOSTAT_FBS",
             output_item_code="WHEAT",
             output_code_system="FAOSTAT_FBS",
+            factor_type="primary_equivalent",
+            input_unit="tonnes flour",
+            output_unit="tonnes wheat",
             reference_year=2025,
             geography_code="036",
         )
