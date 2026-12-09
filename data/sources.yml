@@ -1,5 +1,5 @@
 # Source registry. Status describes WEM-2027's integration state, not source quality.
-# URLs point to official provider pages. No source records have been ingested yet.
+# URLs point to official provider pages. Integration status and data provenance are tracked per source.
 sources:
   - source_id: UN_WPP_2024
     provider: United Nations Department of Economic and Social Affairs
