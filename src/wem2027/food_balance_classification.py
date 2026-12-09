@@ -127,7 +127,6 @@ def can_aggregate_observations(*, element_code: str, item_codes: set[str], units
     return True, "Basic classification checks passed; item hierarchy and source methodology still require review."
 
 
-
 def classify_profile(item_summary_path: str | Path, element_summary_path: str | Path, *, output_dir: str | Path) -> dict[str, object]:
     """Classify profiler item/element inventories and write auditable CSV catalogs."""
     destination = Path(output_dir)
@@ -216,7 +215,7 @@ def classify_profile(item_summary_path: str | Path, element_summary_path: str | 
         "policy": "Conservative semantic screening; source observations and source units are unchanged.",
     }
     (destination / "faostat_classification_summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return summary
