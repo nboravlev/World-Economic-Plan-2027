@@ -5,6 +5,10 @@ roles and aggregation safeguards; it does not convert units or rewrite observati
 """
 from __future__ import annotations
 
+import argparse
+import csv
+import json
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Literal
 
@@ -121,3 +125,127 @@ def can_aggregate_observations(*, element_code: str, item_codes: set[str], units
     if geography_level == "mixed":
         return False, "Country/area and aggregate geographies must not be mixed."
     return True, "Basic classification checks passed; item hierarchy and source methodology still require review."
+
+
+
+def classify_profile(item_summary_path: str | Path, element_summary_path: str | Path, *, output_dir: str | Path) -> dict[str, object]:
+    """Classify profiler item/element inventories and write auditable CSV catalogs."""
+    destination = Path(output_dir)
+    destination.mkdir(parents=True, exist_ok=True)
+
+    item_rows: list[dict[str, object]] = []
+    with Path(item_summary_path).open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        required = {"item_code", "item", "record_count"}
+        if not required.issubset(reader.fieldnames or set()):
+            raise ValueError("Item summary is missing required columns.")
+        for row in reader:
+            classification = classify_item(row["item_code"], row["item"])
+            item_rows.append({
+                "item_code": classification.code,
+                "source_item": classification.source_name,
+                "record_count": row["record_count"],
+                "item_type": classification.item_type,
+                "commodity_group": classification.commodity_group,
+                "aggregation_level": classification.aggregation_level,
+                "aggregation_allowed": classification.aggregation_allowed,
+                "confidence": classification.confidence,
+                "caveat": classification.caveat,
+            })
+
+    element_rows: list[dict[str, object]] = []
+    with Path(element_summary_path).open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        required = {"element_code", "element", "record_count", "distinct_units_for_element"}
+        if not required.issubset(reader.fieldnames or set()):
+            raise ValueError("Element summary is missing required columns.")
+        for row in reader:
+            classification = classify_element(row["element_code"])
+            if classification is None:
+                element_rows.append({
+                    "element_code": row["element_code"],
+                    "source_element": row["element"],
+                    "record_count": row["record_count"],
+                    "distinct_units_for_element": row["distinct_units_for_element"],
+                    "role": "unclassified",
+                    "balance_side": "unknown",
+                    "additive_across_geographies": False,
+                    "additive_across_items": False,
+                    "requires_unit_match": True,
+                    "model_use": "review_required",
+                    "caveat": "Unknown element code; retain source record and review.",
+                })
+                continue
+            if classification.source_name != row["element"]:
+                raise ValueError(
+                    f"Element label mismatch for code {row['element_code']}: "
+                    f"{row['element']!r} != {classification.source_name!r}"
+                )
+            element_rows.append({
+                "element_code": classification.code,
+                "source_element": classification.source_name,
+                "record_count": row["record_count"],
+                "distinct_units_for_element": row["distinct_units_for_element"],
+                "role": classification.role,
+                "balance_side": classification.balance_side,
+                "additive_across_geographies": classification.additive_across_geographies,
+                "additive_across_items": classification.additive_across_items,
+                "requires_unit_match": classification.requires_unit_match,
+                "model_use": classification.model_use,
+                "caveat": classification.caveat,
+            })
+
+    def write_rows(filename: str, rows: list[dict[str, object]]) -> None:
+        if not rows:
+            raise ValueError(f"No classification rows generated for {filename}.")
+        with (destination / filename).open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+
+    write_rows("faostat_item_classification.csv", item_rows)
+    write_rows("faostat_element_classification.csv", element_rows)
+    summary = {
+        "classification_schema_version": 1,
+        "item_count": len(item_rows),
+        "item_type_counts": _count_values(item_rows, "item_type"),
+        "unclassified_item_count": sum(row["item_type"] == "unclassified" for row in item_rows),
+        "element_count": len(element_rows),
+        "element_role_counts": _count_values(element_rows, "role"),
+        "unclassified_element_count": sum(row["role"] == "unclassified" for row in element_rows),
+        "policy": "Conservative semantic screening; source observations and source units are unchanged.",
+    }
+    (destination / "faostat_classification_summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    return summary
+
+
+def _count_values(rows: list[dict[str, object]], field: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for row in rows:
+        key = str(row[field])
+        counts[key] = counts.get(key, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("item_summary", help="food_balance_items.csv from the profiler")
+    parser.add_argument("element_summary", help="food_balance_elements.csv from the profiler")
+    parser.add_argument("--output-dir", default="data/derived/food_balance_classification")
+    args = parser.parse_args()
+    summary = classify_profile(
+        args.item_summary, args.element_summary, output_dir=args.output_dir
+    )
+    print(
+        f"Classified {summary['item_count']} item codes and "
+        f"{summary['element_count']} element codes; "
+        f"{summary['unclassified_item_count']} item codes require review."
+    )
+    print(f"Output: {args.output_dir}")
+
+
+if __name__ == "__main__":
+    main()
