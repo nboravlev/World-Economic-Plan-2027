@@ -228,3 +228,34 @@ def test_overlapping_validated_factors_at_same_scope_are_ambiguous(tmp_path):
             reference_year=2025,
             geography_code="036",
         )
+
+
+@pytest.mark.parametrize(
+    "scope_override",
+    [
+        {"input_unit": "kg flour"},
+        {"output_unit": "kg wheat"},
+        {"factor_type": "extraction_rate"},
+    ],
+)
+def test_factor_selection_rejects_unit_or_factor_type_mismatch(
+    tmp_path, scope_override
+):
+    path = tmp_path / "factors.csv"
+    write_csv(path, FACTOR_FIELDS, [factor_row()])
+    factors = load_conversion_factors(path)
+    scope = {
+        "input_item_code": "WHEAT_FLOUR",
+        "input_code_system": "FAOSTAT_FBS",
+        "output_item_code": "WHEAT",
+        "output_code_system": "FAOSTAT_FBS",
+        "factor_type": "primary_equivalent",
+        "input_unit": "tonnes flour",
+        "output_unit": "tonnes wheat",
+        "reference_year": 2025,
+        "geography_code": "036",
+    }
+    scope.update(scope_override)
+
+    with pytest.raises(LookupError, match="No validated"):
+        select_conversion_factor(factors, **scope)
