@@ -138,6 +138,9 @@ def test_conversion_factor_selection_obeys_geography_and_year_scope(tmp_path):
         input_code_system="FAOSTAT_FBS",
         output_item_code="WHEAT",
         output_code_system="FAOSTAT_FBS",
+        factor_type="primary_equivalent",
+        input_unit="tonnes flour",
+        output_unit="tonnes wheat",
         reference_year=2025,
         geography_code="036",
     )
@@ -157,6 +160,9 @@ def test_global_factor_is_used_only_when_no_exact_geography_factor_exists(tmp_pa
         input_code_system="FAOSTAT_FBS",
         output_item_code="WHEAT",
         output_code_system="FAOSTAT_FBS",
+        factor_type="primary_equivalent",
+        input_unit="tonnes flour",
+        output_unit="tonnes wheat",
         reference_year=2025,
         geography_code="840",
     )
