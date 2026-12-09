@@ -69,3 +69,28 @@ This first version is a semantic guardrail, not a complete FAO account
 equation. Before calculating balances, retrieve and version official FAOSTAT
 item and element code lists and detailed metadata, then validate labels,
 units, item hierarchy, food conversion factors and element definitions.
+
+
+## Generate classification catalogs
+
+After running the profiler, generate versioned derived catalogs with:
+
+```bash
+docker compose run --rm wem2027 \
+  -m wem2027.food_balance_classification \
+  data/derived/food_balance_profile/food_balance_items.csv \
+  data/derived/food_balance_profile/food_balance_elements.csv \
+  --output-dir data/derived/food_balance_classification
+```
+
+Outputs:
+
+- `faostat_item_classification.csv` — source item code/name, broad class,
+  aggregation level, confidence and caveat;
+- `faostat_element_classification.csv` — source element code/name, account
+  role, balance side, basic additivity flags and caveat;
+- `faostat_classification_summary.json` — code counts and review backlog.
+
+The command validates all known element labels against the profile and leaves
+unknown item/element codes visible for review. It does not change the normalized
+observations.
