@@ -139,9 +139,9 @@ two catalogs.
 - Conversion quantities and units must be present; quantities must be finite
   and positive.
 - A conversion factor is computed from its input/output quantities.
-- Selection requires an exact product-code pair, code systems, year and
-  geography. A matching country-specific factor takes precedence over an
-  explicitly global factor.
+- Selection requires an exact product-code pair, code systems, factor type,
+  input/output units, year and geography. A matching country-specific factor
+  takes precedence over an explicitly global factor.
 - Only `validated` factors can be selected or applied. Multiple overlapping
   validated factors at the same scope are rejected as ambiguous.
 
