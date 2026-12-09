@@ -8,8 +8,8 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-from pathlib import Path
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 ElementRole = Literal["supply_flow", "utilization_flow", "stock_adjustment", "subtotal", "balancing_item", "population", "per_capita_indicator", "ratio_indicator", "sourcing_indicator", "nutrient_indicator"]
