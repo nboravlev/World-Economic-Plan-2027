@@ -1,4 +1,5 @@
 import csv
+
 import pytest
 
 from wem2027.food_balance_references import (
