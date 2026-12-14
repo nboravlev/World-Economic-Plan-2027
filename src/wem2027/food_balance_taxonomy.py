@@ -44,11 +44,11 @@ def _records_from_payload(payload: Any) -> list[dict[str, Any]]:
         if records is None:
             raise ValueError("FAOSTAT codelist JSON has no recognized record list")
     else:
-        raise ValueError("FAOSTAT codelist JSON must be an object or array")
+        raise TypeError("FAOSTAT codelist JSON must be an object or array")
     normalized = []
     for index, record in enumerate(records, start=1):
         if not isinstance(record, dict):
-            raise ValueError(f"Invalid codelist record at position {index}")
+            raise TypeError(f"Invalid codelist record at position {index}")
         code = _first_value(record, CODE_KEYS)
         label = _first_value(record, LABEL_KEYS)
         if not code or not label:
