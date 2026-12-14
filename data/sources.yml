@@ -1,5 +1,5 @@
 # Source registry. Status describes WEM-2027's integration state, not source quality.
-# URLs point to official provider pages. No source records have been ingested yet.
+# URLs point to official provider pages. Integration status and data provenance are tracked per source.
 sources:
   - source_id: UN_WPP_2024
     provider: United Nations Department of Economic and Social Affairs
@@ -26,6 +26,32 @@ sources:
     access: FAOSTAT portal, API and bulk download; verify terms for intended redistribution
     integration_status: importer_implemented_pending_real_data_import_and_validation
     notes: Source flags are retained per row. The harmonized food-balance accounts may include estimates and imputations. Preserve native units; exclude aggregate areas before country-level summation. Food availability is not household-level intake or nutritional adequacy.
+
+  - source_id: FAO_CPC_EXPANDED_AGRICULTURE
+    provider: Food and Agriculture Organization of the United Nations
+    dataset: CPC Ver. 2.1 expanded for agriculture; current FAO/Caliper reference export to be pinned
+    domain: classification
+    url: https://www.fao.org/statistics/caliper/en
+    geographic_coverage: Agricultural products; fisheries require a separately verified classification mapping
+    temporal_coverage: Version-specific; exact effective period must be recorded from the downloaded reference
+    intended_use: Versioned correspondence between FAOSTAT Food Balances item codes and official product classification; product hierarchy and aggregate membership
+    evidence_class: observed
+    access: Public FAO classification browser; retain export metadata and verify reuse terms
+    integration_status: research_completed_reference_export_and_item_mapping_pending
+    notes: FAO states that FCL has been phased out as the central classification in the new FAOSTAT Statistical Working System and replaced by CPC expanded for agriculture. Do not equate FBS item codes with CPC codes without an explicit correspondence. The current versioned export has not yet been ingested.
+
+  - source_id: FAO_TECHNICAL_CONVERSION_FACTORS
+    provider: Food and Agriculture Organization of the United Nations
+    dataset: Technical Conversion Factors for Agricultural Commodities
+    domain: food_processing
+    url: https://www.fao.org/fileadmin/templates/ess/documents/methodology/tcf.pdf
+    geographic_coverage: Country-specific commodity factors; country coverage varies by table
+    temporal_coverage: National annual averages for 1992-1996
+    intended_use: Historical reference for factor definitions, product trees and candidate conversion relationships; not a current universal coefficient source
+    evidence_class: estimated
+    access: Public FAO methodology publication
+    integration_status: historical_reference_reviewed_current_factor_acquisition_pending
+    notes: The publication describes a provisional dataset based on member-country questionnaire responses. Numeric values must not be applied to 2010-2024 observations or 2027 scenarios without current, geography- and period-specific validation.
 
   - source_id: UN_M49
     provider: United Nations Statistics Division
