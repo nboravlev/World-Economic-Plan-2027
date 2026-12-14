@@ -40,6 +40,32 @@ sources:
     integration_status: reconciliation_tool_implemented_pending_server_run
     notes: This is a domain-native code/label reconciliation only. It does not prove equivalence to FCL or CPC and does not provide product hierarchy or processing relations.
 
+  - source_id: FAO_FBS_HANDBOOK
+    provider: Food and Agriculture Organization of the United Nations
+    dataset: Food Balance Sheets - A Handbook, commodity coverage and standardization chapters
+    domain: classification_methodology
+    url: https://www.fao.org/4/x9892e/X9892e02.htm
+    geographic_coverage: General Food Balance Sheets commodity groups
+    temporal_coverage: Methodological reference; historical edition
+    intended_use: Interpret major commodity groups and distinguish primary from processed commodities
+    evidence_class: observed
+    access: Public FAO publication
+    integration_status: methodology_reference_ingested_provisional_item_roles
+    notes: Methodological background only; does not establish current 2026 item-code hierarchy or exact membership for every observed item.
+
+  - source_id: FAO_FWF_2013
+    provider: Food and Agriculture Organization of the United Nations
+    dataset: Food Wastage Footprint - Impacts on Natural Resources, technical working document
+    domain: classification_methodology
+    url: https://www.fao.org/4/ar429e/ar429e.pdf
+    geographic_coverage: Selected global agricultural commodity groups
+    temporal_coverage: Historical FBS reference used in the 2013 working document
+    intended_use: Historical corroboration of selected FBS category codes and their component items
+    evidence_class: observed
+    access: Public FAO working document; not a current classification release
+    integration_status: selected_category_codes_reviewed_membership_not_imported
+    notes: Supports selected category examples only. Do not treat as a complete or current FBS hierarchy; fisheries and ambiguous categories require separate review.
+
   - source_id: FAO_CPC_EXPANDED_AGRICULTURE
     provider: Food and Agriculture Organization of the United Nations
     dataset: CPC Ver. 2.1 expanded for agriculture; current FAO/Caliper reference export to be pinned
