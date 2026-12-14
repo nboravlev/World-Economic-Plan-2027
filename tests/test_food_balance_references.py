@@ -9,7 +9,6 @@ from wem2027.food_balance_references import (
     select_conversion_factor,
 )
 
-
 RELATION_FIELDS = [
     "source_item_code", "source_code_system", "target_item_code",
     "target_code_system", "relation_type", "source_id", "source_version",
