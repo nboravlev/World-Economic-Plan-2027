@@ -29,7 +29,7 @@ def _sha256(path: Path) -> str:
 def _load_records(path: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     payload = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
-        raise ValueError(f"{path} must contain a JSON object with a data array")
+        raise TypeError(f"{path} must contain a JSON object with a data array")
     records = payload["data"]
     if not records or any(not isinstance(record, dict) for record in records):
         raise ValueError(f"{path} data must be a non-empty array of objects")
