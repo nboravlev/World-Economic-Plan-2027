@@ -40,6 +40,19 @@ sources:
     integration_status: reconciliation_tool_implemented_pending_server_run
     notes: This is a domain-native code/label reconciliation only. It does not prove equivalence to FCL or CPC and does not provide product hierarchy or processing relations.
 
+  - source_id: FAO_FBS_RESOURCE_HANDBOOK_2025
+    provider: Food and Agriculture Organization of the United Nations
+    dataset: Food Balance Sheets and Supply Utilization Accounts Resource Handbook 2025, FAO Statistical Development Series No. 20
+    domain: classification_methodology
+    url: https://doi.org/10.4060/cd4472en
+    geographic_coverage: Global FBS commodity classification
+    temporal_coverage: 2025 methodological reference
+    intended_use: Record FBS commodity groups and aggregation levels; distinguish FBS hierarchy from SUA/CPC classification and commodity-processing trees
+    evidence_class: observed
+    access: Public FAO publication under CC BY 4.0; attribution required
+    integration_status: aggregation_structure_transcribed_code_correspondence_provisional
+    notes: Table 5 defines FBS groups, first-level aggregation, second-level aggregation and total, but does not print FAOSTAT item codes. Candidate code links in the project remain provisional until checked against an authoritative code-bearing reference. DOI 10.4060/cd4472en.
+
   - source_id: FAO_FBS_HANDBOOK
     provider: Food and Agriculture Organization of the United Nations
     dataset: Food Balance Sheets - A Handbook, commodity coverage and standardization chapters

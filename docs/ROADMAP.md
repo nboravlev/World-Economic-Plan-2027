@@ -24,7 +24,8 @@
 - [ ] Run the item-code reconciliation against the server's 124 observed item codes and retain the output report.
 - [ ] Establish an explicit official correspondence from Food Balances item codes to CPC/FCL; do not infer it from numeric code equality.
 - [x] Add a conservative FAOSTAT Food Balances item-role registry; unresolved codes default to unclassified and only validated leaves can enter disjoint commodity sums.
-- [ ] Resolve provisional aggregate candidates against a current, versioned official Food Balances classification reference.
+- [ ] Resolve provisional aggregate candidates against a code-bearing, versioned official Food Balances classification reference.
+- [x] Transcribe the FAO 2025 FBS aggregation structure as provisional parent-child candidates; exact item-code correspondence remains pending.
 - [ ] Map FAOSTAT elements and products into explicit physical balance categories.
 - [ ] Quantified nutrition and food commodity basket.
 - [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.
