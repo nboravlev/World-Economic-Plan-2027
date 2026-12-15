@@ -28,7 +28,9 @@
 - [x] Transcribe the FAO 2025 FBS aggregation structure as provisional parent-child candidates; exact item-code correspondence remains pending.
 - [x] Add an audit tool for official FAOSTAT FBS aggregate metadata and candidate parent-child edges.
 - [ ] Run the hierarchy metadata audit on the project server and review its evidence report.
-- [x] Add a structural probe for the documented FAOSTAT FBS dimension-codelist `show_lists` parameter.\n- [ ] Run the `show_lists=true/false` probe on the project server and determine whether it exposes code-to-list membership.\n- [ ] Resolve provisional aggregate candidates against a code-bearing, versioned official Food Balances classification reference.
+- [x] Add a structural probe for the documented FAOSTAT FBS dimension-codelist `show_lists` parameter.
+- [ ] Run the `show_lists=true/false` probe on the project server and determine whether it exposes code-to-list membership.
+- [ ] Resolve provisional aggregate candidates against a code-bearing, versioned official Food Balances classification reference.
 - [ ] Map FAOSTAT elements and products into explicit physical balance categories.
 - [ ] Quantified nutrition and food commodity basket.
 - [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.
