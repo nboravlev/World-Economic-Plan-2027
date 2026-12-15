@@ -1,7 +1,6 @@
-"""Audit FAOSTAT FBS aggregate codelist metadata against provisional hierarchy.
+"""Audit FAOSTAT FBS aggregate totals, list headers, and provisional edges.
 
-This is an evidence audit only: it never promotes provisional relations or item
-roles to validated status.
+The audit is evidence-only: it does not promote item roles or relations.
 """
 from __future__ import annotations
 
@@ -48,6 +47,7 @@ def _load_payload(path: str | Path, codelist_type: str) -> list[dict[str, Any]]:
         raise TypeError(f"{codelist_type} codelist must be a JSON object or array")
     if not records:
         raise ValueError(f"{codelist_type} codelist contains no records")
+
     normalized = []
     for index, record in enumerate(records, start=1):
         if not isinstance(record, dict):
@@ -81,6 +81,17 @@ def _sha256(path: str | Path) -> str:
     return digest.hexdigest()
 
 
+def _record_kind(record: dict[str, str]) -> str:
+    """Classify only the exact total/list label patterns seen in FBS codelist."""
+    aggregate_type = record["aggregate_type"]
+    label = record["label"]
+    if aggregate_type == "+" and label.endswith("(Total)"):
+        return "aggregate_total"
+    if aggregate_type == ">" and label.endswith("(List)"):
+        return "list_header"
+    return "unclassified_codelist_record"
+
+
 def audit_hierarchy(
     items_path: str | Path,
     itemsagg_path: str | Path,
@@ -90,7 +101,7 @@ def audit_hierarchy(
     *,
     output_dir: str | Path,
 ) -> dict[str, Any]:
-    """Compare official codelist metadata with observed roles and candidate edges."""
+    """Audit codelist record kinds and check provisional edge endpoints."""
     items = _load_payload(items_path, "items")
     itemsagg = _load_payload(itemsagg_path, "itemsagg")
     reconciliation = _read_csv(reconciliation_path)
@@ -102,21 +113,33 @@ def audit_hierarchy(
     field_counts: dict[str, Counter[str]] = {}
     aggregate_type_counts: Counter[str] = Counter()
     parent_metadata_counts: Counter[str] = Counter()
+    kind_counts: Counter[str] = Counter()
+    normalized_itemsagg: list[dict[str, str]] = []
 
     for list_name, records in codelists.items():
         field_counts[list_name] = Counter()
-        for record in records:
-            for field in record["raw"]:
+        for source_record in records:
+            for field in source_record["raw"]:
                 field_counts[list_name][str(field)] += 1
             if list_name == "itemsagg":
-                aggregate_type_counts[record["aggregate_type"] or "<blank>"] += 1
-                parent_metadata_counts[
-                    "present" if record["parent_code"] else "blank_or_absent"
+                aggregate_type_counts[
+                    source_record["aggregate_type"] or "<blank>"
                 ] += 1
-            records_by_code[record["code"]].append({
-                **record,
+                parent_metadata_counts[
+                    "present" if source_record["parent_code"] else "blank_or_absent"
+                ] += 1
+            record = {
+                "code": source_record["code"],
+                "label": source_record["label"],
+                "parent_code": source_record["parent_code"],
+                "aggregate_type": source_record["aggregate_type"],
                 "codelist_type": list_name,
-            })
+            }
+            records_by_code[record["code"]].append(record)
+            if list_name == "itemsagg":
+                record["record_kind"] = _record_kind(record)
+                kind_counts[record["record_kind"]] += 1
+                normalized_itemsagg.append(record)
 
     observed_list_by_code: dict[str, str] = {}
     for row in reconciliation:
@@ -130,84 +153,116 @@ def audit_hierarchy(
         for row in roles
         if (row.get("item_code") or "").strip()
     }
-    candidate_parents_by_child: dict[str, set[str]] = defaultdict(set)
+    aggregate_role_codes = {
+        code for code, row in role_by_code.items()
+        if row.get("item_role") in {"aggregate", "aggregate_candidate", "grand_total"}
+    }
+
+    totals_by_code = {
+        row["code"]: row for row in normalized_itemsagg
+        if row["record_kind"] == "aggregate_total"
+    }
+    list_headers = [
+        row for row in normalized_itemsagg if row["record_kind"] == "list_header"
+    ]
+    list_header_pairs = []
+    unmatched_list_headers = []
+    for header in list_headers:
+        paired_code = header["code"][:-1] if header["code"].endswith(">") else ""
+        paired_total = totals_by_code.get(paired_code)
+        pair = {
+            "list_header_code": header["code"],
+            "list_header_label": header["label"],
+            "paired_total_code": paired_code,
+            "paired_total_found": paired_total is not None,
+            "paired_total_label": paired_total["label"] if paired_total else "",
+        }
+        list_header_pairs.append(pair)
+        if paired_total is None:
+            unmatched_list_headers.append(header["code"])
+
+    aggregate_total_codes = set(totals_by_code)
+    aggregate_role_codes_missing_from_totals = sorted(
+        aggregate_role_codes - aggregate_total_codes
+    )
+    totals_without_observed_aggregate_role = sorted(
+        aggregate_total_codes - aggregate_role_codes
+    )
+
+    candidate_edge_checks = []
+    candidate_edge_check_counts: Counter[str] = Counter()
     for edge in relations:
         parent = (edge.get("source_item_code") or "").strip()
         child = (edge.get("target_item_code") or "").strip()
-        if parent and child:
-            candidate_parents_by_child[child].add(parent)
-
-    audit_rows: list[dict[str, str]] = []
-    parent_check_counts: Counter[str] = Counter()
-    for list_name, records in codelists.items():
-        for record in records:
-            code = record["code"]
-            role = role_by_code.get(code, {})
-            candidate_parents = sorted(candidate_parents_by_child.get(code, set()))
-            if not candidate_parents:
-                parent_check = "no_candidate_edge"
-            elif not record["parent_code"]:
-                parent_check = "official_parent_metadata_unavailable"
-            elif record["parent_code"] in candidate_parents:
-                parent_check = "official_parent_matches_candidate"
-            else:
-                parent_check = "official_parent_conflicts_with_candidate"
-            parent_check_counts[parent_check] += 1
-            audit_rows.append({
-                "item_code": code,
-                "official_item": record["label"],
-                "codelist_type": list_name,
-                "aggregate_type": record["aggregate_type"],
-                "official_parent_code": record["parent_code"],
-                "observed_codelist_type": observed_list_by_code.get(code, ""),
-                "observed_item_role": role.get("item_role", ""),
-                "classification_status": role.get("classification_status", ""),
-                "candidate_parent_codes": ";".join(candidate_parents),
-                "parent_check": parent_check,
-            })
+        parent_found = parent in aggregate_total_codes
+        child_found = child in aggregate_total_codes
+        if not parent_found or not child_found:
+            status = "candidate_endpoint_missing_from_aggregate_totals"
+        else:
+            status = "endpoints_present_parent_metadata_unavailable"
+        candidate_edge_check_counts[status] += 1
+        candidate_edge_checks.append({
+            "parent_code": parent,
+            "child_code": child,
+            "parent_aggregate_total_found": parent_found,
+            "child_aggregate_total_found": child_found,
+            "official_parent_metadata_available": False,
+            "check_status": status,
+            "relation_status": (edge.get("status") or "").strip(),
+        })
 
     duplicate_codes = {
         code: sorted({record["codelist_type"] for record in matches})
         for code, matches in records_by_code.items()
         if len(matches) > 1
     }
-    aggregate_role_codes = {
-        code for code, row in role_by_code.items()
-        if row.get("item_role") in {"aggregate", "aggregate_candidate", "grand_total"}
-    }
-    itemsagg_codes = {record["code"] for record in itemsagg}
-    aggregate_role_missing_from_itemsagg = sorted(aggregate_role_codes - itemsagg_codes)
-    itemsagg_without_aggregate_role = sorted(itemsagg_codes - aggregate_role_codes)
 
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     audit_csv = output / "faostat_fbs_hierarchy_audit.csv"
     fieldnames = [
         "item_code", "official_item", "codelist_type", "aggregate_type",
-        "official_parent_code", "observed_codelist_type", "observed_item_role",
-        "classification_status", "candidate_parent_codes", "parent_check",
+        "record_kind", "paired_total_code", "observed_codelist_type",
+        "observed_item_role", "classification_status", "official_parent_code",
     ]
+    rows = []
+    for record in normalized_itemsagg:
+        paired_code = (
+            record["code"][:-1]
+            if record["record_kind"] == "list_header"
+            and record["code"].endswith(">")
+            else ""
+        )
+        role = role_by_code.get(record["code"], {})
+        rows.append({
+            "item_code": record["code"],
+            "official_item": record["label"],
+            "codelist_type": "itemsagg",
+            "aggregate_type": record["aggregate_type"],
+            "record_kind": record["record_kind"],
+            "paired_total_code": paired_code,
+            "observed_codelist_type": observed_list_by_code.get(record["code"], ""),
+            "observed_item_role": role.get("item_role", ""),
+            "classification_status": role.get("classification_status", ""),
+            "official_parent_code": record["parent_code"],
+        })
     with audit_csv.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fieldnames)
         writer.writeheader()
-        writer.writerows(sorted(audit_rows, key=lambda row: (
-            row["codelist_type"], row["item_code"]
-        )))
+        writer.writerows(sorted(rows, key=lambda row: row["item_code"]))
 
     report: dict[str, Any] = {
-        "schema_version": 1,
+        "schema_version": 2,
         "audited_at": datetime.now(UTC).isoformat(),
         "inputs": {
-            "items": {"path": str(items_path), "sha256": _sha256(items_path)},
-            "itemsagg": {"path": str(itemsagg_path), "sha256": _sha256(itemsagg_path)},
-            "reconciliation": {
-                "path": str(reconciliation_path),
-                "sha256": _sha256(reconciliation_path),
-            },
-            "roles": {"path": str(roles_path), "sha256": _sha256(roles_path)},
-            "relations": {
-                "path": str(relations_path), "sha256": _sha256(relations_path)
-            },
+            name: {"path": str(path), "sha256": _sha256(path)}
+            for name, path in (
+                ("items", items_path),
+                ("itemsagg", itemsagg_path),
+                ("reconciliation", reconciliation_path),
+                ("roles", roles_path),
+                ("relations", relations_path),
+            )
         },
         "codelist_record_counts": {
             "items": len(items), "itemsagg": len(itemsagg)
@@ -217,23 +272,33 @@ def audit_hierarchy(
             for name, counts in field_counts.items()
         },
         "itemsagg_aggregate_type_counts": dict(sorted(aggregate_type_counts.items())),
+        "itemsagg_record_kind_counts": dict(sorted(kind_counts.items())),
         "itemsagg_parent_metadata_counts": dict(
             sorted(parent_metadata_counts.items())
         ),
         "duplicate_codes_across_or_within_lists": duplicate_codes,
         "aggregate_role_code_count": len(aggregate_role_codes),
-        "aggregate_role_codes_missing_from_itemsagg": (
-            aggregate_role_missing_from_itemsagg
+        "aggregate_role_codes_missing_from_aggregate_totals": (
+            aggregate_role_codes_missing_from_totals
         ),
-        "itemsagg_codes_without_aggregate_role": itemsagg_without_aggregate_role,
+        "aggregate_total_codes_without_observed_aggregate_role": (
+            totals_without_observed_aggregate_role
+        ),
+        "list_header_count": len(list_headers),
+        "list_header_pair_count": len(list_header_pairs),
+        "list_header_pairs": list_header_pairs,
+        "unmatched_list_header_codes": unmatched_list_headers,
         "candidate_relation_count": len(relations),
-        "candidate_parent_check_counts": dict(sorted(parent_check_counts.items())),
+        "candidate_parent_check_counts": dict(
+            sorted(candidate_edge_check_counts.items())
+        ),
+        "candidate_edge_checks": candidate_edge_checks,
         "interpretation": [
-            "This report is diagnostic and does not change item roles or relation statuses.",
-            "aggregate_type values are reported verbatim; no undocumented meaning is assigned.",
-            "A parent-code match is evidence for an edge only if FAOSTAT documents that field's semantics and release scope.",
-            "Missing parent metadata does not disprove a candidate relation.",
-            "Codelist membership alone does not establish a leaf, disjoint membership, or additive compatibility.",
+            "The exact '+' plus '(Total)' and '>' plus '(List)' patterns are classified as aggregate totals and list headers respectively.",
+            "List-header records are codelist metadata, not additional observed commodity items or aggregate totals.",
+            "The '0' aggregate_type and any unrecognized label patterns remain unclassified.",
+            "A matching list-header suffix and total code establishes a codelist pair, not the membership of the list's child items.",
+            "No parent-child relation is promoted to validated by this audit.",
             "Do not use provisional edges or aggregate candidates in validated disjoint sums.",
         ],
         "output_csv": str(audit_csv),
@@ -263,19 +328,13 @@ def main() -> None:
         output_dir=args.output_dir,
     )
     print(f"Codelist records: {report['codelist_record_counts']}")
+    print(f"itemsagg record kinds: {report['itemsagg_record_kind_counts']}")
+    print(f"List-header pairs: {report['list_header_pair_count']}")
     print(
-        "itemsagg aggregate_type values: "
-        f"{report['itemsagg_aggregate_type_counts']}"
+        "Aggregate-role codes missing from aggregate totals: "
+        f"{len(report['aggregate_role_codes_missing_from_aggregate_totals'])}"
     )
-    print(
-        "itemsagg parent metadata: "
-        f"{report['itemsagg_parent_metadata_counts']}"
-    )
-    print(
-        "Aggregate-role codes missing from itemsagg: "
-        f"{len(report['aggregate_role_codes_missing_from_itemsagg'])}"
-    )
-    print(f"Candidate parent checks: {report['candidate_parent_check_counts']}")
+    print(f"Candidate edge checks: {report['candidate_parent_check_counts']}")
     print(f"Report: {args.output_dir}/faostat_fbs_hierarchy_audit.json")
 
 
