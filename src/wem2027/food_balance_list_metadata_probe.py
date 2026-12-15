@@ -45,8 +45,10 @@ def _flatten_fields(value: Any, prefix: str = "") -> dict[str, Any]:
             flattened[path] = child
             if isinstance(child, dict):
                 flattened.update(_flatten_fields(child, path))
-            elif isinstance(child, list) and child and isinstance(child[0], dict):
-                flattened.update(_flatten_fields(child[0], f"{path}[]"))
+            elif isinstance(child, list):
+                for item in child:
+                    if isinstance(item, dict):
+                        flattened.update(_flatten_fields(item, f"{path}[]"))
     return flattened
 
 
@@ -116,9 +118,10 @@ def compare_list_metadata(
     for code in common_codes:
         left = _flatten_fields(with_index[code])
         right = _flatten_fields(without_index[code])
+        missing = object()
         differences = sorted(
             field for field in set(left) | set(right)
-            if left.get(field) != right.get(field)
+            if left.get(field, missing) != right.get(field, missing)
         )
         if differences:
             changed_fields.update(differences)
@@ -128,7 +131,8 @@ def compare_list_metadata(
     with_inventory = _field_inventory(with_records)
     without_inventory = _field_inventory(without_records)
     candidate_fields = sorted(
-        field for field in with_inventory
+        field
+        for field in set(with_inventory) | set(without_inventory)
         if any(hint in field.casefold() for hint in _MEMBERSHIP_HINTS)
     )
 
@@ -188,11 +192,22 @@ def main() -> None:
         encoding="utf-8",
     )
     comparison = report["comparison"]
-    print(f"Records (show_lists=true/false): {report['with_lists']['record_count']}/{report['without_lists']['record_count']}")
+    print(
+        "Records (show_lists=true/false): "
+        f"{report['with_lists']['record_count']}/"
+        f"{report['without_lists']['record_count']}"
+    )
     print(f"Common unique codes: {comparison['common_code_count']}")
-    print(f"Codes added/removed: {len(comparison['codes_added_when_lists_enabled'])}/{len(comparison['codes_removed_when_lists_enabled'])}")
+    print(
+        "Codes added/removed: "
+        f"{len(comparison['codes_added_when_lists_enabled'])}/"
+        f"{len(comparison['codes_removed_when_lists_enabled'])}"
+    )
     print(f"Changed fields: {comparison['changed_field_counts']}")
-    print(f"Candidate field names (unverified): {comparison['candidate_membership_field_names']}")
+    print(
+        "Candidate field names (unverified): "
+        f"{comparison['candidate_membership_field_names']}"
+    )
     print(f"Report: {output}")
 
 
