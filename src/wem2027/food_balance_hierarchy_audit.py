@@ -211,6 +211,16 @@ def audit_hierarchy(
             "relation_status": (edge.get("status") or "").strip(),
         })
 
+    unclassified_records = [
+        {
+            "code": row["code"],
+            "label": row["label"],
+            "aggregate_type": row["aggregate_type"],
+        }
+        for row in normalized_itemsagg
+        if row["record_kind"] == "unclassified_codelist_record"
+    ]
+
     duplicate_codes = {
         code: sorted({record["codelist_type"] for record in matches})
         for code, matches in records_by_code.items()
@@ -273,6 +283,7 @@ def audit_hierarchy(
         },
         "itemsagg_aggregate_type_counts": dict(sorted(aggregate_type_counts.items())),
         "itemsagg_record_kind_counts": dict(sorted(kind_counts.items())),
+        "itemsagg_unclassified_records": unclassified_records,
         "itemsagg_parent_metadata_counts": dict(
             sorted(parent_metadata_counts.items())
         ),
