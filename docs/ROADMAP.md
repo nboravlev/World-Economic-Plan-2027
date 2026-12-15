@@ -22,11 +22,13 @@
 - [ ] Download, import and reconcile the FAOSTAT 2010–2024 release on the project server.
 - [x] Add a provenance-aware reconciliation tool for observed FAOSTAT Food Balances item codes against the official domain item codelist.
 - [x] Extend reconciliation to the separate official FAOSTAT itemsagg codelist.
-- [ ] Run the item-code reconciliation against the server's 124 observed item codes and retain the output report.
+- [x] Run the item-code reconciliation against the server's 124 observed item codes and retain the output report.
 - [ ] Establish an explicit official correspondence from Food Balances item codes to CPC/FCL; do not infer it from numeric code equality.
 - [x] Add a conservative FAOSTAT Food Balances item-role registry; unresolved codes default to unclassified and only validated leaves can enter disjoint commodity sums.
-- [ ] Resolve provisional aggregate candidates against a code-bearing, versioned official Food Balances classification reference.
 - [x] Transcribe the FAO 2025 FBS aggregation structure as provisional parent-child candidates; exact item-code correspondence remains pending.
+- [x] Add an audit tool for official FAOSTAT FBS aggregate metadata and candidate parent-child edges.
+- [ ] Run the hierarchy metadata audit on the project server and review its evidence report.
+- [ ] Resolve provisional aggregate candidates against a code-bearing, versioned official Food Balances classification reference.
 - [ ] Map FAOSTAT elements and products into explicit physical balance categories.
 - [ ] Quantified nutrition and food commodity basket.
 - [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.
