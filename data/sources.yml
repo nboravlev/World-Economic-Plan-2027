@@ -29,16 +29,16 @@ sources:
 
   - source_id: FAOSTAT_FOOD_BALANCES_ITEM_CODES
     provider: Food and Agriculture Organization of the United Nations
-    dataset: Food Balances domain item codelist from the FAOSTAT API
+    dataset: Food Balances domain item and aggregate-item codelists from the FAOSTAT API
     domain: classification
-    url: https://faostatservices.fao.org/api/v1/en/codes/FBS/items/
+    url: https://faostatservices.fao.org/api/v1/en/codes/{items|itemsagg}/FBS/
     geographic_coverage: Food Balances domain item identifiers
     temporal_coverage: Live API codelist; pin each downloaded response with retrieval timestamp and SHA-256
-    intended_use: Reconcile observed Food Balances item codes and labels against the official domain codelist
+    intended_use: Reconcile observed Food Balances item and aggregate-item codes and labels against both official domain codelists
     evidence_class: observed
     access: Public FAOSTAT API; preserve a local raw JSON snapshot and its checksum
     integration_status: reconciliation_tool_implemented_pending_server_run
-    notes: This is a domain-native code/label reconciliation only. It does not prove equivalence to FCL or CPC and does not provide product hierarchy or processing relations.
+    notes: The FAOSTAT API exposes separate items and itemsagg codelists. Preserve both raw JSON snapshots, retrieval timestamps and checksums. Reconciliation against either list establishes only domain-native code/label identity; it does not prove leaf status, CPC/FCL equivalence, or processing relations.
 
   - source_id: FAO_FBS_RESOURCE_HANDBOOK_2025
     provider: Food and Agriculture Organization of the United Nations
