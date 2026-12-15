@@ -41,7 +41,11 @@ def test_probe_reports_fields_and_differences_without_validating_semantics(tmp_p
     assert report["without_lists"]["record_count"] == 2
     assert report["comparison"]["codes_added_when_lists_enabled"] == ["2905"]
     assert report["comparison"]["codes_removed_when_lists_enabled"] == []
-    assert report["comparison"]["candidate_membership_field_names"] == ["lists", "lists[].code", "lists[].label"]
+    assert report["comparison"]["candidate_membership_field_names"] == [
+        "lists",
+        "lists[].code",
+        "lists[].label",
+    ]
     assert report["comparison"]["changed_field_counts"] == {
         "lists": 2,
         "lists[].code": 1,
