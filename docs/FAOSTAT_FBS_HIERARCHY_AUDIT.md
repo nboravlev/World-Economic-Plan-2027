@@ -46,8 +46,10 @@ Outputs:
 - List-header records are codelist metadata, not additional observed
   commodity items or aggregate totals. They must not be counted as separate
   products or as missing aggregate roles.
-- The `aggregate_type = "0"` record is left unclassified by this tool. Do not
-  infer its meaning from the numeric value alone.
+- The observed `aggregate_type = "0"` entry is code `2920`, `Fruits and
+  Vegetables - Excluding Wine`. It is reported in
+  `itemsagg_unclassified_records` and left unclassified. Do not infer its
+  meaning or aggregation behavior from the numeric value or label alone.
 - Candidate-edge checks are performed once per relation, not once per every
   codelist row. The absence of a parent-code field means the codelist cannot
   independently confirm or refute those candidate edges.
