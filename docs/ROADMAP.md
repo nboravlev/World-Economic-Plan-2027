@@ -20,7 +20,8 @@
 - [x] Implement FAOSTAT Food Balances (2010-) importer, normalized output and source manifest.
 - [x] Add streaming import and disk-backed duplicate validation for the full FAOSTAT bulk file.
 - [ ] Download, import and reconcile the FAOSTAT 2010–2024 release on the project server.
-- [x] Add a provenance-aware reconciliation tool for observed FAOSTAT Food Balances item codes against the official domain codelist.
+- [x] Add a provenance-aware reconciliation tool for observed FAOSTAT Food Balances item codes against the official domain item codelist.
+- [x] Extend reconciliation to the separate official FAOSTAT itemsagg codelist.
 - [ ] Run the item-code reconciliation against the server's 124 observed item codes and retain the output report.
 - [ ] Establish an explicit official correspondence from Food Balances item codes to CPC/FCL; do not infer it from numeric code equality.
 - [x] Add a conservative FAOSTAT Food Balances item-role registry; unresolved codes default to unclassified and only validated leaves can enter disjoint commodity sums.
