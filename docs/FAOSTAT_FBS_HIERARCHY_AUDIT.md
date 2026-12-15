@@ -2,19 +2,25 @@
 
 ## Purpose
 
-The item and aggregate codelists have now been reconciled against the 124
-observed Food Balances item codes. This audit examines what the official
-codelists actually expose about aggregate classification and parentage, and
-compares that evidence with the 23 provisional edges transcribed from Table 5
-of the FAO 2025 FBS handbook.
+The official `itemsagg` snapshot contains two different record patterns:
+aggregate totals and list headers. The audit separates these records before
+comparing the 23 provisional hierarchy edges from the FAO 2025 FBS handbook.
 
-The audit is deliberately conservative. It does not promote item roles or
-candidate relations to `validated`, and it does not calculate commodity sums.
+The observed FBS snapshot has demonstrated these patterns:
+
+- `aggregate_type = "+"` with a label ending in `(Total)`: aggregate total.
+- `aggregate_type = ">"` with a label ending in `(List)`: list header.
+- Other values or label patterns remain unclassified until their semantics are
+  established from an authoritative source.
+
+A list header paired with a total code (for example `2903>` and `2903`)
+identifies a corresponding list in the codelist. It does **not** expose the
+members of that list. Therefore it does not establish a parent-child edge or
+prove that the total is an additive sum of its listed members.
 
 ## Run on the project server
 
-Run from the repository root after downloading both codelist snapshots and
-generating the reconciliation CSV:
+Run from the repository root:
 
 ```bash
 docker compose run --rm wem2027 \
@@ -29,30 +35,31 @@ docker compose run --rm wem2027 \
 
 Outputs:
 
-- `faostat_fbs_hierarchy_audit.json`: counts, field coverage, aggregate-type
-  distribution, parent metadata coverage, role/codelist reconciliation,
-  candidate-edge diagnostics, and SHA-256 hashes of all inputs.
-- `faostat_fbs_hierarchy_audit.csv`: one row per official codelist record,
-  with the codelist, observed role, candidate parent codes, and parent check.
+- `faostat_fbs_hierarchy_audit.json`: codelist counts, record-kind counts,
+  paired list-header/total codes, role coverage, candidate-edge endpoint
+  checks, and SHA-256 hashes for all inputs.
+- `faostat_fbs_hierarchy_audit.csv`: one row per `itemsagg` record, with its
+  record kind and paired total code where applicable.
 
 ## Interpretation rules
 
-- `aggregate_type` values are preserved verbatim. The tool does not assign
-  meanings to undocumented numeric or textual values.
-- A parent-code field is compared with the provisional edge list when present.
-  A match is diagnostic evidence, not automatic validation: the field's
-  semantics, domain, release, and direction must first be documented by FAO.
-- A missing parent-code field does not disprove a handbook hierarchy edge.
-- Membership in `itemsagg` confirms that FAOSTAT publishes the code in its
-  aggregate-item codelist; it does not prove that the item is a parent, that
-  its children are exhaustive, or that its values can be added.
-- An item appearing in both codelists is reported as a duplicate/ambiguous
-  code and requires review.
-- No role or relation CSV is modified by this audit.
+- List-header records are codelist metadata, not additional observed
+  commodity items or aggregate totals. They must not be counted as separate
+  products or as missing aggregate roles.
+- The `aggregate_type = "0"` record is left unclassified by this tool. Do not
+  infer its meaning from the numeric value alone.
+- Candidate-edge checks are performed once per relation, not once per every
+  codelist row. The absence of a parent-code field means the codelist cannot
+  independently confirm or refute those candidate edges.
+- Presence of both a total and its list header confirms a codelist pair only.
+  It does not reveal the list's member codes.
+- No item role or parent-child relation is promoted to `validated`, and no
+  commodity sums are calculated.
+- Keep provisional relationships excluded from validated disjoint sums.
 
 ## Next decision
 
-Review the JSON and CSV outputs alongside the official API schema and the
-2025 handbook. Promote only relations for which the source explicitly
-establishes the parent-child semantics and code mapping. Keep unresolved
-relationships provisional and exclude them from disjoint sums.
+Use a code-bearing official FBS item-to-list membership source to identify the
+actual members of each list. Only after matching those members to observed
+FBS item codes can the provisional hierarchy be assessed for completeness,
+overlap, and safe aggregation.
