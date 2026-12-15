@@ -29,7 +29,7 @@ def test_audit_distinguishes_aggregate_totals_from_list_headers(tmp_path):
                 "code": "2903>", "label": "Vegetal Products > (List)",
                 "aggregate_type": ">",
             },
-            {"code": "9999", "label": "Special record", "aggregate_type": "0"},
+            {"code": "2920", "label": "Fruits and Vegetables - Excluding Wine", "aggregate_type": "0"},
         ]
     }), encoding="utf-8")
 
@@ -89,8 +89,13 @@ def test_audit_distinguishes_aggregate_totals_from_list_headers(tmp_path):
     header = next(row for row in rows if row["item_code"] == "2903>")
     assert header["record_kind"] == "list_header"
     assert header["paired_total_code"] == "2903"
-    special = next(row for row in rows if row["item_code"] == "9999")
+    special = next(row for row in rows if row["item_code"] == "2920")
     assert special["record_kind"] == "unclassified_codelist_record"
+    assert report["itemsagg_unclassified_records"] == [{
+        "code": "2920",
+        "label": "Fruits and Vegetables - Excluding Wine",
+        "aggregate_type": "0",
+    }]
 
 
 def test_candidate_edges_report_missing_aggregate_endpoints(tmp_path):
