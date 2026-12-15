@@ -60,5 +60,5 @@ def test_probe_rejects_non_codelist_payload(tmp_path):
     invalid.write_text(json.dumps({"items": []}), encoding="utf-8")
     write_payload(valid, [{"code": "1", "label": "One"}])
 
-    with pytest.raises(ValueError, match="data array"):
+    with pytest.raises(TypeError, match="data array"):
         compare_list_metadata(invalid, valid)
