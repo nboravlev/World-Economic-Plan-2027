@@ -1,3 +1,4 @@
+import csv
 import json
 
 import pytest
@@ -85,7 +86,6 @@ def test_reconciles_item_and_aggregate_codelists_together(tmp_path):
     assert report["status_counts"] == {"code_and_label_match": 2}
     assert report["unmatched_item_codes"] == []
 
-    import csv
     with (tmp_path / "out/faostat_item_code_reconciliation.csv").open(
         encoding="utf-8", newline=""
     ) as stream:
