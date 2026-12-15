@@ -75,6 +75,9 @@ For FBS, compare both responses from the project server. Use the same bearer
 token handling as above; do not print or commit the token:
 
 ```bash
+read -rsp "FAOSTAT access token: " FAOSTAT_TOKEN; echo
+export FAOSTAT_TOKEN
+
 curl -fsSL \
   'https://faostatservices.fao.org/api/v1/en/codes/items/FBS?show_lists=true' \
   -H "Authorization: Bearer ${FAOSTAT_TOKEN}" \
@@ -86,6 +89,8 @@ curl -fsSL \
   -H "Authorization: Bearer ${FAOSTAT_TOKEN}" \
   -H 'Accept: application/json' \
   -o data/raw/faostat_food_balances/faostat_fbs_items_dimension_show_lists_false.json
+
+unset FAOSTAT_TOKEN
 ```
 
 Compare the response structures:
