@@ -11,7 +11,7 @@ def write_csv(path, fields, rows):
         writer.writerows(rows)
 
 
-def test_audit_reports_aggregate_metadata_and_candidate_parent_checks(tmp_path):
+def test_audit_distinguishes_aggregate_totals_from_list_headers(tmp_path):
     items = tmp_path / "items.json"
     items.write_text(json.dumps({
         "data": [{"code": "1001", "label": "Wheat"}]
@@ -19,11 +19,17 @@ def test_audit_reports_aggregate_metadata_and_candidate_parent_checks(tmp_path):
     itemsagg = tmp_path / "itemsagg.json"
     itemsagg.write_text(json.dumps({
         "data": [
-            {"code": "2901", "label": "Grand Total", "aggregate_type": "total"},
+            {"code": "2901", "label": "Grand Total + (Total)", "aggregate_type": "+"},
+            {"code": "2901>", "label": "Grand Total > (List)", "aggregate_type": ">"},
             {
-                "code": "2903", "label": "Vegetal Products",
-                "aggregate_type": "group", "parent_code": "2901",
+                "code": "2903", "label": "Vegetal Products + (Total)",
+                "aggregate_type": "+",
             },
+            {
+                "code": "2903>", "label": "Vegetal Products > (List)",
+                "aggregate_type": ">",
+            },
+            {"code": "9999", "label": "Special record", "aggregate_type": "0"},
         ]
     }), encoding="utf-8")
 
@@ -61,32 +67,38 @@ def test_audit_reports_aggregate_metadata_and_candidate_parent_checks(tmp_path):
         output_dir=tmp_path / "out",
     )
 
-    assert report["codelist_record_counts"] == {"items": 1, "itemsagg": 2}
-    assert report["itemsagg_aggregate_type_counts"] == {
-        "group": 1, "total": 1
+    assert report["itemsagg_record_kind_counts"] == {
+        "aggregate_total": 2,
+        "list_header": 2,
+        "unclassified_codelist_record": 1,
     }
-    assert report["itemsagg_parent_metadata_counts"] == {"blank_or_absent": 1,
-                                                          "present": 1}
+    assert report["list_header_count"] == 2
+    assert report["list_header_pair_count"] == 2
+    assert report["unmatched_list_header_codes"] == []
+    assert report["aggregate_role_codes_missing_from_aggregate_totals"] == []
+    assert report["aggregate_total_codes_without_observed_aggregate_role"] == []
     assert report["candidate_parent_check_counts"] == {
-        "no_candidate_edge": 2,
-        "official_parent_matches_candidate": 1,
+        "endpoints_present_parent_metadata_unavailable": 1,
     }
-    assert report["aggregate_role_codes_missing_from_itemsagg"] == []
+
     rows = list(csv.DictReader(
         (tmp_path / "out/faostat_fbs_hierarchy_audit.csv").open(
             encoding="utf-8", newline=""
         )
     ))
-    vegetal = next(row for row in rows if row["item_code"] == "2903")
-    assert vegetal["parent_check"] == "official_parent_matches_candidate"
+    header = next(row for row in rows if row["item_code"] == "2903>")
+    assert header["record_kind"] == "list_header"
+    assert header["paired_total_code"] == "2903"
+    special = next(row for row in rows if row["item_code"] == "9999")
+    assert special["record_kind"] == "unclassified_codelist_record"
 
 
-def test_audit_does_not_infer_parent_from_aggregate_type(tmp_path):
+def test_candidate_edges_report_missing_aggregate_endpoints(tmp_path):
     items = tmp_path / "items.json"
     items.write_text(json.dumps({"data": [{"code": "1", "label": "Item"}]}))
     itemsagg = tmp_path / "itemsagg.json"
     itemsagg.write_text(json.dumps({
-        "data": [{"code": "2903", "label": "Group", "aggregate_type": "1"}]
+        "data": [{"code": "2903", "label": "Group + (Total)", "aggregate_type": "+"}]
     }))
     reconciliation = tmp_path / "reconciliation.csv"
     write_csv(reconciliation, ["item_code", "official_codelist_type"], [])
@@ -104,7 +116,7 @@ def test_audit_does_not_infer_parent_from_aggregate_type(tmp_path):
     )
 
     assert report["candidate_parent_check_counts"] == {
-        "official_parent_metadata_unavailable": 1,
-        "no_candidate_edge": 1,
+        "candidate_endpoint_missing_from_aggregate_totals": 1,
     }
-    assert report["aggregate_role_codes_missing_from_itemsagg"] == []
+    assert report["candidate_edge_checks"][0]["parent_aggregate_total_found"] is False
+    assert report["candidate_edge_checks"][0]["child_aggregate_total_found"] is True
