@@ -14,7 +14,7 @@ COVERAGE_FIELDS = [
 FOOD_FIELDS = [
     "area_code_m49", "faostat_area", "classification", "population_match",
     "reference_year", "value_kcal_capita_day", "unit", "flag",
-    "flag_description", "note", "item_code", "item", "element_code", "element",
+    "flag_description", "note",
 ]
 GEOGRAPHY_FIELDS = [
     "m49_code", "classification", "region_code", "region_name",
@@ -72,10 +72,6 @@ def _inputs(tmp_path):
                 "flag": "E",
                 "flag_description": "Estimated",
                 "note": "",
-                "item_code": "2901",
-                "item": "Grand Total",
-                "element_code": "664",
-                "element": "Food supply (kcal/capita/day)",
             })
     _write(coverage_path, COVERAGE_FIELDS, coverage)
     _write(food_path, FOOD_FIELDS, food)
