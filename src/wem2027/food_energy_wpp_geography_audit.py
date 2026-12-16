@@ -69,8 +69,8 @@ WPP_STATISTICAL_GEOGRAPHY_OVERRIDES = {
     },
 }
 WPP_STATISTICAL_GEOGRAPHY_SOURCE = (
-    "UN WPP 2024 Data Portal location metadata; M49 158 statistical-use "
-    "supplement, not a row in the current UNSD M49 list."
+    "UN WPP 2024 Data Portal location metadata; source-specific statistical "
+    "geography supplements, not rows in the current UNSD M49 list."
 )
 WPP_STATISTICAL_GEOGRAPHY_SOURCE_URL = (
     "https://population.un.org/dataportal/data/indicators/19/locations/158/"
