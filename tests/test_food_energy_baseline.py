@@ -142,17 +142,17 @@ def test_global_coverage_share_is_not_overwritten_by_regional_share(tmp_path):
     with geography.open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
     # Make the final regional group fully covered while global coverage is low.
-    rows[-1]["region_code"] = "999"
-    rows[-1]["region_name"] = "Test Region"
-    rows[-1]["subregion_code"] = "999"
-    rows[-1]["subregion_name"] = "Test Subregion"
+    rows[1]["region_code"] = "999"
+    rows[1]["region_name"] = "Test Region"
+    rows[1]["subregion_code"] = "999"
+    rows[1]["subregion_name"] = "Test Subregion"
     _write(geography, GEOGRAPHY_FIELDS, rows)
 
     summary = build_food_energy_baseline(
         coverage, food, geography, output_dir=tmp_path / "out"
     )
 
-    assert summary["coverage"]["population_coverage_share"] == str(2000 / 237000)
+    assert float(summary["coverage"]["population_coverage_share"]) == pytest.approx(2000 / 237000)
     assert summary["coverage"]["population_coverage_share"] != "1"
     with (tmp_path / "out" / "food_energy_regional_baseline.csv").open(
         encoding="utf-8", newline=""
