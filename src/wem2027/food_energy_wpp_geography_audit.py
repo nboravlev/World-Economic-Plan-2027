@@ -516,6 +516,7 @@ def audit_food_energy_wpp_geography(
             "wpp_statistical_geography_supplement_source_url": (
                 WPP_STATISTICAL_GEOGRAPHY_SOURCE_URL
             ),
+            "wpp_statistical_geography_supplement_note": UNSD_M49_CODE_158_NOTE,
             "faostat_classification_counts": dict(sorted(classification_counts.items())),
             "faostat_country_area_count": len(country_area_food_codes),
             "faostat_country_areas_not_in_wpp2024": sorted(
