@@ -50,7 +50,7 @@ def test_audits_all_elements_units_years_and_blank_values(tmp_path):
             _row(
                 area_code="8", area="Albania", element_code="674",
                 element="Protein supply quantity (g/capita/day)",
-                unit="g/capita/day", value="95", flag="A",
+                year="2023", unit="g/capita/day", value="95", flag="A",
             ),
             _row(year="2023", value="2400"),
             _row(item_code="15", item="Wheat"),
