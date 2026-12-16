@@ -137,6 +137,27 @@ def test_builds_country_and_regional_baseline_with_scenario(tmp_path):
     assert saved["scenario"]["evidence_class"] == "scenario_assumption"
 
 
+def test_ignores_crosswalk_geographies_outside_wpp_universe(tmp_path):
+    coverage, food, geography = _inputs(tmp_path)
+    with geography.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    rows.append({
+        "m49_code": "999",
+        "classification": "country_or_area",
+        "region_code": "",
+        "region_name": "",
+        "subregion_code": "",
+        "subregion_name": "",
+    })
+    _write(geography, GEOGRAPHY_FIELDS, rows)
+
+    summary = build_food_energy_baseline(
+        coverage, food, geography, output_dir=tmp_path / "out"
+    )
+
+    assert summary["coverage"]["country_area_count"] == 237
+
+
 def test_builds_baseline_without_a_normative_default(tmp_path):
     coverage, food, geography = _inputs(tmp_path)
     summary = build_food_energy_baseline(
