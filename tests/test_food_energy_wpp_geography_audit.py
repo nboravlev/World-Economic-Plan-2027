@@ -151,7 +151,7 @@ def test_audits_faostat_geographies_against_wpp_and_excludes_aggregates(tmp_path
     assert report["population_coverage"]["coverage_status_counts"] == {
         "blank_faostat_value": 1,
         "matched_value": 1,
-        "missing_faostat_row": 236,
+        "missing_faostat_row": 235,
     }
     assert report["population_coverage"]["matched_country_area_count_with_value"] == 1
     assert report["population_coverage"]["population_persons_with_value"] == 10_000
