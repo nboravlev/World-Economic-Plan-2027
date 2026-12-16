@@ -1,7 +1,5 @@
 import csv
 import json
-from decimal import Decimal
-
 import pytest
 
 from wem2027.food_energy_baseline import build_food_energy_baseline
@@ -89,14 +87,14 @@ def test_builds_country_baseline_and_population_weighted_scenario(tmp_path):
     }
     assert summary["coverage"]["total_population_persons"] == 237_000
     assert summary["coverage"]["covered_population_persons"] == 2_000
-    assert Decimal(summary["covered_population_food_energy"][
+    assert summary["covered_population_food_energy"][
         "population_weighted_availability_kcal_person_day"
-    ]) == Decimal("2750")
-    assert Decimal(summary["scenario"][
+    ] == "2750"
+    assert summary["scenario"][
         "covered_population_availability_minus_requirement_kcal_person_day"
-    ]) == Decimal("150")
-    assert Decimal(summary["scenario"]["population_requirement_kcal_day_all_2027_population"]) == Decimal("616200000")
-    assert Decimal(summary["scenario"]["population_requirement_kcal_day_covered_population_only"]) == Decimal("5200000")
+    ] == "150"
+    assert summary["scenario"]["population_requirement_kcal_day_all_2027_population"] == "616200000"
+    assert summary["scenario"]["population_requirement_kcal_day_covered_population_only"] == "5200000"
 
     with (output / "food_energy_country_area_baseline.csv").open(
         encoding="utf-8", newline=""
