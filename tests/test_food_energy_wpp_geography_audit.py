@@ -35,8 +35,8 @@ def _inputs(tmp_path):
     crosswalk_path = tmp_path / "un_m49_geography_crosswalk.csv"
     food_path = tmp_path / "food_energy_target_year_rows.csv"
 
-    country_codes = ["004", "158", "768"] + [
-        f"{code:03d}" for code in range(100, 335) if code != 158
+    country_codes = ["004", "158", "412", "768"] + [
+        f"{code:03d}" for code in range(100, 335) if code not in {158, 412}
     ]
     assert len(country_codes) == 237
     population_rows = []
@@ -62,6 +62,7 @@ def _inputs(tmp_path):
         name = (
             "Afghanistan" if code == "004"
             else "China, Taiwan Province of China" if code == "158"
+            else "Kosovo (under UNSC res. 1244)" if code == "412"
             else "Togo" if code == "768"
             else f"Area {code}"
         )
@@ -82,9 +83,9 @@ def _inputs(tmp_path):
             "transformation": "TPopulation1July_thousands_to_persons_x1000",
             "uncertainty_note": "WPP2024 Medium variant",
         })
-        if code == "158":
-            # Code 158 is deliberately absent from the current M49 crosswalk;
-            # the audit must apply its documented WPP statistical supplement.
+        if code in {"158", "412"}:
+            # WPP-specific statistical geographies are deliberately absent
+            # from the canonical M49 crosswalk and must be supplemented.
             continue
         crosswalk_rows.append({
             "m49_code": code, "official_name": name,
@@ -138,7 +139,7 @@ def test_audits_faostat_geographies_against_wpp_and_excludes_aggregates(tmp_path
 
     assert report["food_source"]["faostat_geography_count"] == 6
     assert report["population_source"]["country_area_count"] == 237
-    assert report["geography"]["wpp_statistical_geography_supplements_applied"] == ["158"]
+    assert report["geography"]["wpp_statistical_geography_supplements_applied"] == ["158", "412"]
     assert report["geography"]["faostat_classification_counts"] == {
         "country_or_area": 3,
         "global_aggregate": 1,
@@ -150,7 +151,7 @@ def test_audits_faostat_geographies_against_wpp_and_excludes_aggregates(tmp_path
     assert report["population_coverage"]["coverage_status_counts"] == {
         "blank_faostat_value": 1,
         "matched_value": 1,
-        "missing_faostat_row": 235,
+        "missing_faostat_row": 236,
     }
     assert report["population_coverage"]["matched_country_area_count_with_value"] == 1
     assert report["population_coverage"]["population_persons_with_value"] == 10_000
@@ -170,6 +171,10 @@ def test_audits_faostat_geographies_against_wpp_and_excludes_aggregates(tmp_path
     assert taiwan["un_m49_official_name"] == "China, Taiwan Province of China"
     assert taiwan["iso3_code"] == "TWN"
     assert taiwan["coverage_status"] == "missing_faostat_row"
+    kosovo = next(row for row in coverage if row["m49_code"] == "412")
+    assert kosovo["un_m49_official_name"] == "Kosovo (under UNSC res. 1244)"
+    assert kosovo["iso3_code"] == "XKX"
+    assert kosovo["coverage_status"] == "missing_faostat_row"
     togo = next(row for row in coverage if row["m49_code"] == "768")
     assert togo["population_source_dataset"] == UPDATE_SOURCE_DATASET
     assert togo["coverage_status"] == "blank_faostat_value"
