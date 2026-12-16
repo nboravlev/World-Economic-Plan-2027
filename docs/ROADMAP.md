@@ -33,7 +33,9 @@
 - [ ] Resolve provisional aggregate candidates against a code-bearing, versioned official Food Balances classification reference.
 - [x] Define the global food-balance objective, accounting layers, initial energy comparison, result contract and first web-screen specification.
 - [x] Implement a raw-source audit for Grand Total item 2901, preserving all observed element/unit candidates, flags, years and blank-value rows.
-- [ ] Run the Grand Total food-energy candidate audit on the project server; verify the 2024 element definition, units, flags and country/area coverage against source metadata.
+- [x] Run the Grand Total food-energy candidate audit on the project server; identify Element 664 as the food-energy availability candidate and inspect 2024 rows, units and flags.
+- [x] Implement a food-energy geography audit against the existing WPP2024 country/area baseline and UN M49 crosswalk.
+- [ ] Run the WPP2024 food-energy geography audit on the project server and review country/area and population coverage.
 - [ ] Implement and validate population-weighted food-energy availability and scenario-requirement comparisons with explicit coverage.
 - [ ] Expose the validated empirical food baseline in a dedicated Streamlit view, separate from synthetic optimization.
 - [ ] Map FAOSTAT elements and products into explicit physical balance categories.
