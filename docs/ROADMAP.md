@@ -19,7 +19,7 @@
 - [x] Add empirical population explorer to Streamlit, isolated from synthetic optimization data.
 - [x] Implement FAOSTAT Food Balances (2010-) importer, normalized output and source manifest.
 - [x] Add streaming import and disk-backed duplicate validation for the full FAOSTAT bulk file.
-- [ ] Download, import and reconcile the FAOSTAT 2010–2024 release on the project server.
+- [x] Download and import the FAOSTAT 2010–2024 release on the project server; profile and reconcile its observed item codes.
 - [x] Add a provenance-aware reconciliation tool for observed FAOSTAT Food Balances item codes against the official domain item codelist.
 - [x] Extend reconciliation to the separate official FAOSTAT itemsagg codelist.
 - [x] Run the item-code reconciliation against the server's 124 observed item codes and retain the output report.
@@ -29,10 +29,14 @@
 - [x] Add an audit tool for official FAOSTAT FBS aggregate metadata and candidate parent-child edges.
 - [ ] Run the hierarchy metadata audit on the project server and review its evidence report.
 - [x] Add a structural probe for the documented FAOSTAT FBS dimension-codelist `show_lists` parameter.
-- [ ] Run the `show_lists=true/false` probe on the project server and determine whether it exposes code-to-list membership.
+- [x] Run the `show_lists=true/false` probe on the project server; the 99-record responses had no changed fields or candidate membership metadata.
 - [ ] Resolve provisional aggregate candidates against a code-bearing, versioned official Food Balances classification reference.
+- [x] Define the global food-balance objective, accounting layers, initial energy comparison, result contract and first web-screen specification.
+- [ ] Audit imported FAOSTAT rows for the exact Grand Total food-energy item/element combination, units, years, flags and country/area coverage.
+- [ ] Implement and validate population-weighted food-energy availability and scenario-requirement comparisons with explicit coverage.
+- [ ] Expose the validated empirical food baseline in a dedicated Streamlit view, separate from synthetic optimization.
 - [ ] Map FAOSTAT elements and products into explicit physical balance categories.
-- [ ] Quantified nutrition and food commodity basket.
+- [ ] Build an evidence-based nutrition and food commodity basket; do not treat a single calorie threshold as a complete diet standard.
 - [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.
 - [ ] Select a licence-cleared energy dataset and import energy balances.
 - [ ] Source registry and data ingestion pipeline with reproducible versioning and checksums.
@@ -59,6 +63,7 @@
 ## Phase 5 — exploration interface
 - [x] Regional balance explorer (synthetic demonstration model).
 - [x] Empirical population explorer (UN WPP 2024).
+- [ ] Empirical food and nutrition baseline explorer.
 - [ ] Shortage and bottleneck maps.
 - [ ] Scenario comparison with saved, named scenarios.
 - [ ] Downloadable, provenance-preserving outputs.
