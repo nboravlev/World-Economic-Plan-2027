@@ -22,6 +22,7 @@ VALIDATION_PATH = DATA_DIR / "population_2027_validation.json"
 FOOD_BASELINE_DIR = DATA_DIR / "food_energy_baseline"
 FOOD_BASELINE_PATH = FOOD_BASELINE_DIR / "food_energy_country_area_baseline.csv"
 FOOD_BASELINE_SUMMARY_PATH = FOOD_BASELINE_DIR / "food_energy_baseline_summary.json"
+FOOD_REGIONAL_BASELINE_PATH = FOOD_BASELINE_DIR / "food_energy_regional_baseline.csv"
 
 st.set_page_config(page_title="WEM-2027 | Explorers", page_icon="🌍", layout="wide")
 st.title("World Economic Plan 2027")
@@ -152,7 +153,11 @@ if mode == "Empirical population (UN WPP 2024)":
 
 if mode == "Empirical food-energy baseline (FAOSTAT 2024)":
     st.header("Food-energy availability baseline")
-    if not FOOD_BASELINE_PATH.is_file() or not FOOD_BASELINE_SUMMARY_PATH.is_file():
+    if (
+        not FOOD_BASELINE_PATH.is_file()
+        or not FOOD_BASELINE_SUMMARY_PATH.is_file()
+        or not FOOD_REGIONAL_BASELINE_PATH.is_file()
+    ):
         st.error(
             f"Empirical food-energy baseline not found in {FOOD_BASELINE_DIR}. "
             "Run wem2027.food_energy_baseline as described in docs/FOOD_BALANCE_MODEL.md. "
@@ -162,6 +167,7 @@ if mode == "Empirical food-energy baseline (FAOSTAT 2024)":
     try:
         food_frame = pd.read_csv(FOOD_BASELINE_PATH)
         food_summary = json.loads(FOOD_BASELINE_SUMMARY_PATH.read_text(encoding="utf-8"))
+        regional_frame = pd.read_csv(FOOD_REGIONAL_BASELINE_PATH)
     except (OSError, ValueError, pd.errors.ParserError) as exc:
         st.error(f"Could not load the empirical food-energy baseline: {exc}")
         st.stop()
@@ -279,6 +285,59 @@ if mode == "Empirical food-energy baseline (FAOSTAT 2024)":
                 use_container_width=True,
                 hide_index=True,
             )
+
+    st.subheader("Regional comparison")
+    region_view = regional_frame.loc[regional_frame["aggregation_level"] == "region"].copy()
+    region_view["population_coverage_share"] = pd.to_numeric(
+        region_view["population_coverage_share"], errors="raise"
+    )
+    region_view["population_weighted_availability_kcal_person_day"] = pd.to_numeric(
+        region_view["population_weighted_availability_kcal_person_day"], errors="coerce"
+    )
+    subregion_view = regional_frame.loc[
+        regional_frame["aggregation_level"] == "subregion"
+    ].copy()
+    regional_columns = [
+        "geography_name", "geography_code", "population_persons",
+        "covered_population_persons", "population_coverage_share",
+        "population_weighted_availability_kcal_person_day",
+    ]
+    if (
+        requirement > 0
+        and scenario_name.strip()
+        and scenario_rationale.strip()
+    ):
+        for aggregation in (region_view, subregion_view):
+            aggregation["scenario_requirement_kcal_person_day"] = requirement
+            aggregation["availability_minus_requirement_kcal_person_day"] = (
+                aggregation["population_weighted_availability_kcal_person_day"]
+                - requirement
+            )
+            aggregation["availability_to_requirement_ratio"] = (
+                aggregation["population_weighted_availability_kcal_person_day"]
+                / requirement
+            )
+            aggregation["covered_population_net_gap_kcal_day"] = (
+                aggregation["availability_minus_requirement_kcal_person_day"]
+                * aggregation["covered_population_persons"]
+            )
+        regional_columns.extend([
+            "scenario_requirement_kcal_person_day",
+            "availability_minus_requirement_kcal_person_day",
+            "availability_to_requirement_ratio",
+            "covered_population_net_gap_kcal_day",
+        ])
+    st.dataframe(
+        region_view.sort_values("population_persons", ascending=False)[regional_columns],
+        use_container_width=True,
+        hide_index=True,
+    )
+    with st.expander("Subregional comparison"):
+        st.dataframe(
+            subregion_view.sort_values("population_persons", ascending=False)[regional_columns],
+            use_container_width=True,
+            hide_index=True,
+        )
 
     st.subheader("Country and area baseline")
     search = st.text_input("Filter by country/area or M49 code", key="food_energy_search")

@@ -18,6 +18,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from wem2027.food_energy_wpp_geography_audit import WPP_STATISTICAL_GEOGRAPHY_OVERRIDES
+
 ITEM_CODE = "2901"
 ITEM_LABEL = "Grand Total"
 ELEMENT_CODE = "664"
@@ -35,6 +37,10 @@ FOOD_SOURCE_URL = "https://www.fao.org/faostat/en/#data/FBS"
 COVERAGE_REQUIRED_COLUMNS = {
     "region_id", "m49_code", "un_m49_official_name", "iso3_code",
     "population_persons", "population_source_dataset", "coverage_status",
+}
+GEOGRAPHY_REQUIRED_COLUMNS = {
+    "m49_code", "classification", "region_code", "region_name",
+    "subregion_code", "subregion_name",
 }
 FOOD_REQUIRED_COLUMNS = {
     "area_code_m49", "faostat_area", "classification", "population_match",
@@ -64,6 +70,10 @@ OUTPUT_COLUMNS = (
     "food_flag",
     "food_flag_description",
     "food_note",
+    "region_code",
+    "region_name",
+    "subregion_code",
+    "subregion_name",
     "scenario_name",
     "scenario_requirement_kcal_person_day",
     "scenario_requirement_kcal_day",
@@ -72,6 +82,23 @@ OUTPUT_COLUMNS = (
     "covered_population_availability_kcal_day",
     "covered_population_requirement_kcal_day",
     "covered_population_gap_kcal_day",
+)
+REGIONAL_OUTPUT_COLUMNS = (
+    "aggregation_level",
+    "geography_code",
+    "geography_name",
+    "population_persons",
+    "covered_population_persons",
+    "population_coverage_share",
+    "population_weighted_availability_kcal_person_day",
+    "scenario_name",
+    "scenario_requirement_kcal_person_day",
+    "availability_minus_requirement_kcal_person_day",
+    "availability_to_requirement_ratio",
+    "population_requirement_kcal_day",
+    "covered_population_requirement_kcal_day",
+    "covered_population_availability_kcal_day",
+    "covered_population_net_gap_kcal_day",
 )
 
 
@@ -122,6 +149,7 @@ def _format_decimal(value: Decimal | None) -> str:
 def build_food_energy_baseline(
     coverage_csv: str | Path,
     food_geographies_csv: str | Path,
+    geography_crosswalk_csv: str | Path,
     *,
     output_dir: str | Path,
     scenario_name: str | None = None,
@@ -135,6 +163,7 @@ def build_food_energy_baseline(
     """
     coverage_path = Path(coverage_csv)
     food_path = Path(food_geographies_csv)
+    geography_path = Path(geography_crosswalk_csv)
     destination = Path(output_dir)
     destination.mkdir(parents=True, exist_ok=True)
 
@@ -154,6 +183,9 @@ def build_food_energy_baseline(
 
     coverage_rows = _read_csv(coverage_path, COVERAGE_REQUIRED_COLUMNS, "WPP coverage")
     food_rows = _read_csv(food_path, FOOD_REQUIRED_COLUMNS, "FAOSTAT food geography")
+    geography_rows = _read_csv(
+        geography_path, GEOGRAPHY_REQUIRED_COLUMNS, "UN M49 geography crosswalk"
+    )
 
     if len(coverage_rows) != 237:
         raise ValueError(f"Expected 237 WPP country/area rows; found {len(coverage_rows)}")
@@ -195,6 +227,35 @@ def build_food_energy_baseline(
         for row in coverage_by_code.values()
     ) != 1:
         raise ValueError("Expected exactly one WPP interim-update row (Togo)")
+
+    geography_by_code: dict[str, dict[str, str]] = {}
+    for row_number, row in enumerate(geography_rows, start=2):
+        if row["classification"] != "country_or_area":
+            continue
+        code = row["m49_code"].strip().zfill(3)
+        if code in geography_by_code:
+            raise ValueError(f"Duplicate country/area in UN M49 crosswalk: {code}")
+        if not row["region_code"].strip() or not row["region_name"].strip():
+            raise ValueError(f"Missing UN M49 region metadata for M49 {code}")
+        geography_by_code[code] = row
+
+    for code, metadata in WPP_STATISTICAL_GEOGRAPHY_OVERRIDES.items():
+        if code not in geography_by_code:
+            geography_by_code[code] = {
+                "m49_code": code,
+                "classification": "country_or_area",
+                "region_code": metadata["region_code"],
+                "region_name": metadata["region_name"],
+                "subregion_code": metadata["subregion_code"],
+                "subregion_name": metadata["subregion_name"],
+            }
+
+    missing_geographies = coverage_by_code.keys() - geography_by_code.keys()
+    if missing_geographies:
+        raise ValueError(
+            "WPP country/area records are missing UN M49 regional metadata: "
+            + ", ".join(sorted(missing_geographies))
+        )
 
     food_by_code: dict[str, dict[str, str]] = {}
     for row_number, row in enumerate(food_rows, start=2):
@@ -308,6 +369,10 @@ def build_food_energy_baseline(
             "population_persons": population,
             "population_source_dataset": coverage["population_source_dataset"],
             "faostat_area": food["faostat_area"] if food else "",
+            "region_code": geography_by_code[code]["region_code"],
+            "region_name": geography_by_code[code]["region_name"],
+            "subregion_code": geography_by_code[code]["subregion_code"],
+            "subregion_name": geography_by_code[code]["subregion_name"],
             "item_code": ITEM_CODE,
             "item": ITEM_LABEL,
             "element_code": ELEMENT_CODE,
@@ -355,6 +420,87 @@ def build_food_energy_baseline(
     )
 
     _write_csv(destination / "food_energy_country_area_baseline.csv", OUTPUT_COLUMNS, output_rows)
+
+    regional_groups: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for row in output_rows:
+        for level, code_field, name_field in (
+            ("region", "region_code", "region_name"),
+            ("subregion", "subregion_code", "subregion_name"),
+        ):
+            geography_code = str(row[code_field]).strip()
+            geography_name = str(row[name_field]).strip()
+            if not geography_code or not geography_name:
+                continue
+            key = (level, geography_code, geography_name)
+            group = regional_groups.setdefault(
+                key,
+                {
+                    "population_persons": 0,
+                    "covered_population_persons": 0,
+                    "availability_numerator": Decimal(0),
+                    "availability_total": Decimal(0),
+                },
+            )
+            population = int(row["population_persons"])
+            group["population_persons"] += population
+            if row["coverage_status"] == "matched_value":
+                availability = Decimal(str(row["food_value_kcal_capita_day"]))
+                group["covered_population_persons"] += population
+                group["availability_numerator"] += availability * population
+                group["availability_total"] += availability * population
+
+    regional_output_rows: list[dict[str, Any]] = []
+    for (level, geography_code, geography_name), group in sorted(regional_groups.items()):
+        population = group["population_persons"]
+        covered = group["covered_population_persons"]
+        weighted = (
+            group["availability_numerator"] / Decimal(covered) if covered else None
+        )
+        coverage_share = Decimal(covered) / Decimal(population)
+        difference = (
+            weighted - requirement
+            if weighted is not None and requirement is not None
+            else None
+        )
+        ratio = (
+            weighted / requirement
+            if weighted is not None and requirement is not None
+            else None
+        )
+        population_requirement = (
+            requirement * population if requirement is not None else None
+        )
+        covered_requirement = (
+            requirement * covered if requirement is not None else None
+        )
+        net_gap = (
+            group["availability_total"] - covered_requirement
+            if covered_requirement is not None else None
+        )
+        regional_output_rows.append({
+            "aggregation_level": level,
+            "geography_code": geography_code,
+            "geography_name": geography_name,
+            "population_persons": population,
+            "covered_population_persons": covered,
+            "population_coverage_share": _format_decimal(coverage_share),
+            "population_weighted_availability_kcal_person_day": _format_decimal(weighted),
+            "scenario_name": scenario_name or "",
+            "scenario_requirement_kcal_person_day": _format_decimal(requirement),
+            "availability_minus_requirement_kcal_person_day": _format_decimal(difference),
+            "availability_to_requirement_ratio": _format_decimal(ratio),
+            "population_requirement_kcal_day": _format_decimal(population_requirement),
+            "covered_population_requirement_kcal_day": _format_decimal(covered_requirement),
+            "covered_population_availability_kcal_day": _format_decimal(
+                group["availability_total"]
+            ),
+            "covered_population_net_gap_kcal_day": _format_decimal(net_gap),
+        })
+    _write_csv(
+        destination / "food_energy_regional_baseline.csv",
+        REGIONAL_OUTPUT_COLUMNS,
+        regional_output_rows,
+    )
 
     scenario_summary = None
     if requirement is not None:
@@ -409,6 +555,8 @@ def build_food_energy_baseline(
             "reference_year": POPULATION_YEAR,
             "input_file": str(coverage_path),
             "input_sha256": _sha256(coverage_path),
+            "geography_crosswalk_file": str(geography_path),
+            "geography_crosswalk_sha256": _sha256(geography_path),
             "country_area_count": len(coverage_by_code),
             "country_area_population_persons": total_population,
             "source_dataset_counts": dict(sorted(Counter(
@@ -462,8 +610,18 @@ def build_food_energy_baseline(
                 "Alternative-source inventory candidates are not merged into this baseline."
             ),
         },
+        "regional_baseline": {
+            "region_count": sum(row["aggregation_level"] == "region" for row in regional_output_rows),
+            "subregion_count": sum(row["aggregation_level"] == "subregion" for row in regional_output_rows),
+            "aggregation_method": (
+                "Population-weighted availability over matched country/area rows only; "
+                "UN M49 region and subregion membership from the supplied crosswalk, "
+                "with WPP-specific geography supplements for codes 158 and 412."
+            ),
+        },
         "outputs": {
             "country_area_baseline": "food_energy_country_area_baseline.csv",
+            "regional_baseline": "food_energy_regional_baseline.csv",
         },
     }
     (destination / "food_energy_baseline_summary.json").write_text(
@@ -477,6 +635,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("wpp_coverage_csv")
     parser.add_argument("faostat_geographies_csv")
+    parser.add_argument("geography_crosswalk_csv")
     parser.add_argument(
         "--output-dir", default="data/derived/food_energy_baseline",
     )
@@ -487,6 +646,7 @@ def main() -> None:
     summary = build_food_energy_baseline(
         args.wpp_coverage_csv,
         args.faostat_geographies_csv,
+        args.geography_crosswalk_csv,
         output_dir=args.output_dir,
         scenario_name=args.scenario_name,
         requirement_kcal_person_day=args.requirement_kcal_person_day,
