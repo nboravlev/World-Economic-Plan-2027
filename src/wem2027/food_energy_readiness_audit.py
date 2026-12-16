@@ -267,6 +267,7 @@ def audit_food_energy_candidates(
         yearly_rows,
     )
 
+    duplicate_key_group_count = sum(count > 1 for count in duplicate_keys.values())
     duplicate_examples = [
         {
             "area_code_m49": key[0],
@@ -298,7 +299,7 @@ def audit_food_energy_candidates(
             "target_year_blank_value_rows": target_year_blank_values,
         },
         "candidate_elements": candidate_rows,
-        "duplicate_key_groups": len(duplicate_examples),
+        "duplicate_key_groups": duplicate_key_group_count,
         "duplicate_key_examples": duplicate_examples,
         "geography_note": (
             "M49 area codes are preserved as source identifiers. This audit does "
