@@ -125,7 +125,7 @@ def test_audits_faostat_geographies_against_wpp_and_excludes_aggregates(tmp_path
         food, population, crosswalk, output_dir=output
     )
 
-    assert report["food_source"]["faostat_geography_count"] == 5
+    assert report["food_source"]["faostat_geography_count"] == 6
     assert report["population_source"]["country_area_count"] == 237
     assert report["geography"]["faostat_classification_counts"] == {
         "country_or_area": 3,
