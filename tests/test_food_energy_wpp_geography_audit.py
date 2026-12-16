@@ -35,7 +35,7 @@ def _inputs(tmp_path):
     crosswalk_path = tmp_path / "un_m49_geography_crosswalk.csv"
     food_path = tmp_path / "food_energy_target_year_rows.csv"
 
-    country_codes = ["004", "768"] + [f"{code:03d}" for code in range(100, 335)]
+    country_codes = ["004", "158", "768"] + [f"{code:03d}" for code in range(100, 334)]
     assert len(country_codes) == 237
     population_rows = []
     crosswalk_rows = [
@@ -57,7 +57,12 @@ def _inputs(tmp_path):
         },
     ]
     for code in country_codes:
-        name = "Afghanistan" if code == "004" else "Togo" if code == "768" else f"Area {code}"
+        name = (
+            "Afghanistan" if code == "004"
+            else "China, Taiwan Province of China" if code == "158"
+            else "Togo" if code == "768"
+            else f"Area {code}"
+        )
         population = 10_000 if code == "004" else 9_000 if code == "768" else 1_000
         source_dataset = UPDATE_SOURCE_DATASET if code == "768" else SOURCE_DATASET
         population_rows.append({
@@ -75,6 +80,10 @@ def _inputs(tmp_path):
             "transformation": "TPopulation1July_thousands_to_persons_x1000",
             "uncertainty_note": "WPP2024 Medium variant",
         })
+        if code == "158":
+            # Code 158 is deliberately absent from the current M49 crosswalk;
+            # the audit must apply its documented WPP statistical supplement.
+            continue
         crosswalk_rows.append({
             "m49_code": code, "official_name": name,
             "classification": "country_or_area", "iso_alpha2": "",
@@ -127,6 +136,7 @@ def test_audits_faostat_geographies_against_wpp_and_excludes_aggregates(tmp_path
 
     assert report["food_source"]["faostat_geography_count"] == 6
     assert report["population_source"]["country_area_count"] == 237
+    assert report["geography"]["wpp_statistical_geography_supplements_applied"] == ["158"]
     assert report["geography"]["faostat_classification_counts"] == {
         "country_or_area": 3,
         "global_aggregate": 1,
@@ -154,6 +164,10 @@ def test_audits_faostat_geographies_against_wpp_and_excludes_aggregates(tmp_path
     ) as stream:
         coverage = list(csv.DictReader(stream))
     assert len(coverage) == 237
+    taiwan = next(row for row in coverage if row["m49_code"] == "158")
+    assert taiwan["un_m49_official_name"] == "China, Taiwan Province of China"
+    assert taiwan["iso3_code"] == "TWN"
+    assert taiwan["coverage_status"] == "missing_faostat_row"
     togo = next(row for row in coverage if row["m49_code"] == "768")
     assert togo["population_source_dataset"] == UPDATE_SOURCE_DATASET
     assert togo["coverage_status"] == "blank_faostat_value"
