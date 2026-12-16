@@ -263,6 +263,34 @@ FAOSTAT global, regional, subregional and intermediate-region aggregates are ret
 
 The population-weighted Element 664 value is a coverage diagnostic using the 2027 WPP population weights. It is not a 2027 food-supply forecast, requirement comparison or complete nutrition assessment. Missing rows and blank values are never converted to zero. If the optional WPP validation manifest is present, its published World aggregate and post-Togo-update residual are reported separately from the country/area population sum.
 
+### Increment B3 — classify WPP2024 food-energy coverage gaps
+
+The post-processing tool is `wem2027.food_energy_coverage_gaps`. It consumes the 237-row coverage CSV produced by Increment B2 and does not change the original FAOSTAT or WPP inputs.
+
+Versioned references:
+- `data/reference/food_energy_geography_classification.csv`: one evidence-bearing classification row for each geography with `missing_faostat_row` or `blank_faostat_value`. Categories are `independent_country`, `dependent_territory`, `special_statistical_geography` and `other`. UN Member State membership is used as the conservative positive test for `independent_country`; the UN Non-Self-Governing Territories list and official territorial-status references are used for `dependent_territory`; WPP-specific statistical geographies are explicitly identified; unresolved or constitutionally distinct cases remain `other`. The latter is not a claim that those places are independent or dependent.
+- `data/reference/food_energy_alternative_source_inventory.csv`: one row for every coverage gap. `not_assessed` means no geography-specific search was completed; it must not be interpreted as evidence that no source exists. Candidate sources are research leads only.
+
+Run after Increment B2:
+
+```bash
+docker compose run --rm wem2027 \
+  -m wem2027.food_energy_coverage_gaps \
+  data/derived/food_energy_wpp_geography_audit/wpp_food_energy_country_area_coverage.csv \
+  data/reference/food_energy_geography_classification.csv \
+  data/reference/food_energy_alternative_source_inventory.csv \
+  --output-dir data/derived/food_energy_coverage_gap_classification
+```
+
+Outputs:
+- `wpp_food_energy_country_area_coverage_classified.csv`: all 237 WPP rows, retaining the original columns and coverage statuses, with geography category and source fields plus population rank.
+- `food_energy_alternative_source_inventory.csv`: gap-only alternative-source inventory, sorted by WPP population.
+- `food_energy_coverage_gap_classification.json`: counts and population totals by category and original coverage status.
+
+Population rank is descending across all 237 WPP country/area rows, with M49 code as a deterministic tie-breaker. Category totals are calculated only for gap rows and must reconcile to the total population affected by gaps. The original `missing_faostat_row`, `blank_faostat_value` and `matched_value` statuses are preserved. No missing value is imputed, set to zero or replaced by a mean.
+
+A discovered alternative indicator is not necessarily comparable to FAOSTAT Element 664. For example, a household food-security calorie-consumption measure is not equivalent to national food-supply availability. Alternative sources remain separate until a later methodology review establishes geography, year, unit, population basis, indicator definition and source provenance. This increment does not fill FAOSTAT gaps or feed alternative values into the baseline.
+
 ### Increment C — baseline calculation
 Implement tested country/area alignment, population-weighted availability, scenario requirement and coverage-aware regional/global gaps. No optimizer yet.
 
