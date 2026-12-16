@@ -39,9 +39,9 @@
 - [x] Add an evidence-bearing geography classification reference for food-energy coverage gaps.
 - [x] Add a post-processing audit for gap categories, population totals, population ranking and required CSV schema validation.
 - [x] Add a separate official alternative-source inventory; do not merge candidates into FAOSTAT.
-- [ ] Run the coverage-gap classification tool on the project server and review category population totals and alternative-source inventory.
-- [ ] Implement and validate population-weighted food-energy availability and scenario-requirement comparisons with explicit coverage.
-- [ ] Expose the validated empirical food baseline in a dedicated Streamlit view, separate from synthetic optimization.
+- [x] Run the coverage-gap classification tool on the project server and review category population totals and alternative-source inventory.
+- [x] Implement and validate population-weighted food-energy availability and scenario-requirement comparisons with explicit coverage.
+- [x] Expose the empirical food-energy baseline in a dedicated Streamlit view, separate from synthetic optimization.
 - [ ] Map FAOSTAT elements and products into explicit physical balance categories.
 - [ ] Build an evidence-based nutrition and food commodity basket; do not treat a single calorie threshold as a complete diet standard.
 - [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.

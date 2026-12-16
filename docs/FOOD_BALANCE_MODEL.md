@@ -292,10 +292,10 @@ Population rank is descending across all 237 WPP country/area rows, with M49 cod
 A discovered alternative indicator is not necessarily comparable to FAOSTAT Element 664. For example, a household food-security calorie-consumption measure is not equivalent to national food-supply availability. Alternative sources remain separate until a later methodology review establishes geography, year, unit, population basis, indicator definition and source provenance. This increment does not fill FAOSTAT gaps or feed alternative values into the baseline.
 
 ### Increment C — baseline calculation
-Implement tested country/area alignment, population-weighted availability, scenario requirement and coverage-aware regional/global gaps. No optimizer yet.
+Implemented by `wem2027.food_energy_baseline`: tested country/area alignment, population-weighted availability, explicit scenario requirement and coverage-aware country/global results. Region and subregion grouping uses the versioned UN M49 crosswalk and the documented WPP-specific geography supplements for codes 158 and 412. No optimizer is used.
 
 ### Increment D — empirical Streamlit screen
-Connect only the validated baseline result. Keep synthetic optimization visibly separate. Add source/methodology disclosure and downloadable provenance-preserving tables.
+Implemented as a separate empirical food-energy mode. It reads only the derived baseline outputs, keeps synthetic optimization visibly separate, and exposes source/methodology disclosure and country/area coverage.
 
 ### Increment E — commodity basket and physical production model
 Develop a versioned food-group basket and validated item mappings, nutrient/edible-portion conversions, commodity production and utilization accounts, trade, stocks and losses. Then connect land, water, energy, labour, capacity and logistics constraints.
@@ -311,3 +311,39 @@ Develop a versioned food-group basket and validated item mappings, nutrient/edib
 - A declaration that the world can or cannot provide a decent standard of living.
 
 These remain later model layers and must not be implied by the first baseline.
+
+
+### Increment B4 — empirical food-energy baseline
+
+The calculation tool is `wem2027.food_energy_baseline`. It consumes:
+- the 237-row classified WPP coverage file from Increment B3;
+- the FAOSTAT geography output from Increment B2;
+- the canonical UN M49 geography crosswalk from the existing geography audit.
+
+Run the baseline without a requirement scenario first:
+
+```bash
+docker compose run --rm wem2027 \
+  -m wem2027.food_energy_baseline \
+  data/derived/food_energy_coverage_gap_classification/wpp_food_energy_country_area_coverage_classified.csv \
+  data/derived/food_energy_wpp_geography_audit/faostat_food_energy_geographies.csv \
+  data/derived/food_balance_geography/un_m49_geography_crosswalk.csv \
+  --output-dir data/derived/food_energy_baseline
+```
+
+A requirement comparison is optional, but when supplied it must be fully explicit. Add all three options to the command above:
+
+- `--scenario-name`: a meaningful, versioned scenario name;
+- `--requirement-kcal-person-day`: a positive value selected for that scenario;
+- `--scenario-rationale`: the documented source, rationale and scope of the assumption.
+
+The tool has no default requirement and rejects incomplete or non-positive scenarios. The value is a scenario assumption, not a recommendation or a complete nutrition standard.
+
+Outputs:
+- `food_energy_country_area_baseline.csv`: one row for each of the 237 WPP country/area records, including original FAOSTAT flags and notes, coverage status, population source attribution and optional scenario comparison.
+- `food_energy_regional_baseline.csv`: UN M49 region and subregion aggregates, including population denominators, covered population, coverage shares, weighted availability and optional scenario comparison.
+- `food_energy_baseline_summary.json`: source identifiers, input checksums, coverage counts and population totals, weighted availability, optional scenario results and methodological caveats.
+
+Regional and subregional membership is derived from the supplied UN M49 crosswalk, with explicit WPP statistical-geography supplements for codes 158 and 412. Regional and subregional weighted availability is calculated from country/area observations with nonblank FAOSTAT values only; published FAOSTAT geographic aggregates are never added. The global weighted availability is calculated only over country/area observations with nonblank FAOSTAT values. The scenario's requirement for the full WPP population is reported separately from requirement for the covered population. Only the latter is compared with covered-population availability. No availability is extrapolated to missing or blank geographies. The published FAOSTAT geographic aggregates are not used in country-level calculations.
+
+The Streamlit option **Empirical food-energy baseline (FAOSTAT 2024)** reads these derived outputs and permits an interactive, explicitly named and justified scenario assumption. It remains separate from the synthetic optimizer. The comparison is a 2024 availability baseline weighted by 2027 projected population, not a 2027 supply forecast or a complete nutrition assessment.
