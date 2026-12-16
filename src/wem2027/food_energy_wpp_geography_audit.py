@@ -490,16 +490,26 @@ def audit_food_energy_wpp_geography(
             ),
         },
         "caveats": [
-            "The 2024 FAOSTAT availability observation is compared with 2027 WPP "
-            "population only for coverage weighting; this is not a 2027 food-supply forecast.",
-            "The population-weighted value is a coverage diagnostic, not a normative "
-            "requirement comparison or a complete nutrition assessment.",
-            "Missing FAOSTAT rows and blank values remain distinct and are never "
-            "converted to zero.",
-            "FAOSTAT regional and World aggregates are classified and retained "
-            "separately; they are not added to country/area records.",
-            "M49 country/area records absent from WPP2024 are not silently treated "
-            "as aggregates or matched by name.",
+            (
+                "The 2024 FAOSTAT availability observation is compared with 2027 WPP "
+                "population only for coverage weighting; this is not a 2027 food-supply forecast."
+            ),
+            (
+                "The population-weighted value is a coverage diagnostic, not a normative "
+                "requirement comparison or a complete nutrition assessment."
+            ),
+            (
+                "Missing FAOSTAT rows and blank values remain distinct and are never "
+                "converted to zero."
+            ),
+            (
+                "FAOSTAT regional and World aggregates are classified and retained "
+                "separately; they are not added to country/area records."
+            ),
+            (
+                "M49 country/area records absent from WPP2024 are not silently treated "
+                "as aggregates or matched by name."
+            ),
         ],
         "outputs": {
             "faostat_geographies": "faostat_food_energy_geographies.csv",
