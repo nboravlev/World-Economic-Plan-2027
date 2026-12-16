@@ -233,10 +233,15 @@ def build_food_energy_baseline(
         if row["classification"] != "country_or_area":
             continue
         code = row["m49_code"].strip().zfill(3)
+        # The crosswalk can contain country/area records outside the WPP
+        # population universe (for example, M49 010). Only metadata required
+        # for this baseline's 237 WPP geographies must be complete.
+        if code not in coverage_by_code:
+            continue
         if code in geography_by_code:
             raise ValueError(f"Duplicate country/area in UN M49 crosswalk: {code}")
         if not row["region_code"].strip() or not row["region_name"].strip():
-            raise ValueError(f"Missing UN M49 region metadata for M49 {code}")
+            raise ValueError(f"Missing UN M49 region metadata for WPP M49 {code}")
         geography_by_code[code] = row
 
     for code, metadata in WPP_STATISTICAL_GEOGRAPHY_OVERRIDES.items():
