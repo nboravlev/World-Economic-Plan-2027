@@ -35,7 +35,9 @@ def _inputs(tmp_path):
     crosswalk_path = tmp_path / "un_m49_geography_crosswalk.csv"
     food_path = tmp_path / "food_energy_target_year_rows.csv"
 
-    country_codes = ["004", "158", "768"] + [f"{code:03d}" for code in range(100, 334)]
+    country_codes = ["004", "158", "768"] + [
+        f"{code:03d}" for code in range(100, 335) if code != 158
+    ]
     assert len(country_codes) == 237
     population_rows = []
     crosswalk_rows = [
