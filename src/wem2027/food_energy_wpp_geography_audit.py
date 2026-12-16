@@ -51,7 +51,22 @@ WPP_STATISTICAL_GEOGRAPHY_OVERRIDES = {
         "subregion_name": "Eastern Asia",
         "intermediate_region_code": "",
         "intermediate_region_name": "",
-    }
+    },
+    "412": {
+        "m49_code": "412",
+        "official_name": "Kosovo (under UNSC res. 1244)",
+        "classification": "country_or_area",
+        "iso_alpha2": "XK",
+        "iso_alpha3": "XKX",
+        "global_code": "001",
+        "global_name": "World",
+        "region_code": "150",
+        "region_name": "Europe",
+        "subregion_code": "039",
+        "subregion_name": "Southern Europe",
+        "intermediate_region_code": "",
+        "intermediate_region_name": "",
+    },
 }
 WPP_STATISTICAL_GEOGRAPHY_SOURCE = (
     "UN WPP 2024 Data Portal location metadata; M49 158 statistical-use "
@@ -61,10 +76,21 @@ WPP_STATISTICAL_GEOGRAPHY_SOURCE_URL = (
     "https://population.un.org/dataportal/data/indicators/19/locations/158/"
     "start/1980/end/2026/metadata/metadatalocations"
 )
-UNSD_M49_CODE_158_NOTE = (
-    "UNSD states that Taiwan Province of China is not shown separately in "
-    "the current M49 list and is considered part of China (156); code 158 "
-    "may be used for strictly statistical purposes."
+WPP_STATISTICAL_GEOGRAPHY_SOURCE_URLS = {
+    "158": WPP_STATISTICAL_GEOGRAPHY_SOURCE_URL,
+    "412": (
+        "https://population.un.org/dataportal/data/indicators/1/locations/412/"
+        "start/2026/end/2030/metadata/metadatalocations"
+    ),
+}
+WPP_STATISTICAL_GEOGRAPHY_NOTE = (
+    "WPP2024 location codes are retained as source-specific statistical "
+    "geographies and are not represented as rows in the canonical UNSD M49 "
+    "crosswalk. Code 158 is described by UNSD as part of China (156) for "
+    "M49 purposes, with separate use permitted for statistical purposes. "
+    "Code 412 identifies Kosovo (under UNSC res. 1244) in WPP location "
+    "metadata (ISO alpha-2 XK, alpha-3 XKX); it is not a current UNSD M49 "
+    "country/area row."
 )
 
 CROSSWALK_COLUMNS = {
@@ -516,7 +542,8 @@ def audit_food_energy_wpp_geography(
             "wpp_statistical_geography_supplement_source_url": (
                 WPP_STATISTICAL_GEOGRAPHY_SOURCE_URL
             ),
-            "wpp_statistical_geography_supplement_note": UNSD_M49_CODE_158_NOTE,
+            "wpp_statistical_geography_supplement_note": WPP_STATISTICAL_GEOGRAPHY_NOTE,
+            "wpp_statistical_geography_supplement_source_urls": WPP_STATISTICAL_GEOGRAPHY_SOURCE_URLS,
             "faostat_classification_counts": dict(sorted(classification_counts.items())),
             "faostat_country_area_count": len(country_area_food_codes),
             "faostat_country_areas_not_in_wpp2024": sorted(
@@ -577,11 +604,13 @@ def audit_food_energy_wpp_geography(
                 "as aggregates or matched by name."
             ),
             (
-                "WPP statistical geography code 158 is supplemented from WPP2024 "
-                "location metadata because it is not shown separately in the current "
-                "UNSD M49 list; UNSD describes it as part of China (156) for M49 "
-                "purposes while allowing code 158 for statistical use. It is not "
-                "inserted into or represented as a row from the canonical M49 crosswalk."
+                "WPP statistical geography codes 158 and 412 are supplemented from "
+                "WPP2024 location metadata when absent from the canonical UNSD M49 "
+                "crosswalk. Code 158 is considered part of China (156) for M49 "
+                "purposes, with separate statistical use permitted. Code 412 identifies "
+                "Kosovo (under UNSC res. 1244) in WPP metadata and is not a current "
+                "UNSD M49 country/area row. Neither supplement is represented as an "
+                "official row in the canonical M49 crosswalk."
             ),
         ],
         "outputs": {
