@@ -234,6 +234,10 @@ This is discovery, not semantic validation. It does not assume an element code, 
 
 The geography audit tool is `wem2027.food_energy_wpp_geography_audit`. It reuses the existing 2027 population observations (237 WPP2024 country/area records, including the official 2026-01-19 Togo interim update) and the existing UN M49 crosswalk. It does not create a second country list or modify the population baseline.
 
+WPP2024 includes statistical geography code `158` (location metadata: `China, Taiwan Province of China`, ISO alpha-3 `TWN`). The current UNSD M49 list does not show this as a separate country/area: UNSD explains that it is considered part of China (code `156`) for M49 purposes, while code `158` may be used for strictly statistical purposes. The audit therefore applies an explicit, source-labelled WPP statistical-geography supplement for `158` when it is absent from the canonical M49 crosswalk. This supplement is not inserted into or represented as a row from the official M49 crosswalk, and it does not merge or replace either WPP population record.
+
+References: [UNSD M49 FAQ](https://unstats.un.org/unsd/methodology/m49/) and [UN WPP Data Portal location metadata for code 158](https://population.un.org/dataportal/data/indicators/19/locations/158/start/1980/end/2026/metadata/metadatalocations).
+
 Run it after the raw-source candidate audit and after the UN M49 crosswalk has been generated:
 
 ```bash
@@ -253,7 +257,7 @@ Outputs:
 - `faostat_food_energy_geographies.csv`: every selected FAOSTAT geography, its UN M49 classification, match status and original value/flag.
 - `wpp_food_energy_country_area_coverage.csv`: all 237 WPP country/area records, including missing FAOSTAT rows and blank values as distinct statuses.
 
-FAOSTAT global, regional, subregional and intermediate-region aggregates are retained as separate records and excluded from country/area coverage calculations. Codes absent from the UN M49 crosswalk remain unmatched; country/area codes absent from WPP2024 are not silently reclassified as aggregates. The published FAOSTAT World value is reported separately and is never added to country observations.
+FAOSTAT global, regional, subregional and intermediate-region aggregates are retained as separate records and excluded from country/area coverage calculations. Codes absent from the UN M49 crosswalk remain unmatched unless covered by an explicitly documented source-specific statistical-geography supplement such as WPP code `158`; country/area codes absent from WPP2024 are not silently reclassified as aggregates. The report distinguishes the canonical crosswalk from any applied supplement. The published FAOSTAT World value is reported separately and is never added to country observations.
 
 The population-weighted Element 664 value is a coverage diagnostic using the 2027 WPP population weights. It is not a 2027 food-supply forecast, requirement comparison or complete nutrition assessment. Missing rows and blank values are never converted to zero. If the optional WPP validation manifest is present, its published World aggregate and post-Togo-update residual are reported separately from the country/area population sum.
 
