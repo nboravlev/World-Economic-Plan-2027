@@ -92,6 +92,26 @@ def test_audits_all_elements_units_years_and_blank_values(tmp_path):
     assert saved_report["source_file_sha256"] == report["source_file_sha256"]
 
 
+def test_allows_missing_flag_description_column(tmp_path):
+    source = tmp_path / "raw_without_flag_description.csv"
+    fields = [field for field in FIELDS if field != "Flag Description"]
+    row = _row()
+    row.pop("Flag Description")
+    with source.open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        writer.writerow(row)
+
+    report = audit_food_energy_candidates(source, output_dir=tmp_path / "audit")
+
+    assert report["totals"]["item_rows_in_raw_source"] == 1
+    with (tmp_path / "audit" / "food_energy_candidate_target_year_rows.csv").open(
+        encoding="utf-8", newline=""
+    ) as stream:
+        target_rows = list(csv.DictReader(stream))
+    assert target_rows[0]["flag_description"] == ""
+
+
 def test_rejects_missing_raw_columns(tmp_path):
     source = tmp_path / "raw.csv"
     source.write_text("Area,Year,Value\nA,2024,1\n", encoding="utf-8")
