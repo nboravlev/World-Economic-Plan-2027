@@ -457,7 +457,7 @@ def build_food_energy_baseline(
         weighted = (
             group["availability_numerator"] / Decimal(covered) if covered else None
         )
-        coverage_share = Decimal(covered) / Decimal(population)
+        regional_coverage_share = Decimal(covered) / Decimal(population)
         difference = (
             weighted - requirement
             if weighted is not None and requirement is not None
@@ -484,7 +484,7 @@ def build_food_energy_baseline(
             "geography_name": geography_name,
             "population_persons": population,
             "covered_population_persons": covered,
-            "population_coverage_share": _format_decimal(coverage_share),
+            "population_coverage_share": _format_decimal(regional_coverage_share),
             "population_weighted_availability_kcal_person_day": _format_decimal(weighted),
             "scenario_name": scenario_name or "",
             "scenario_requirement_kcal_person_day": _format_decimal(requirement),
