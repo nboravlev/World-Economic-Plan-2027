@@ -152,6 +152,7 @@ def test_rejects_missing_required_coverage_column(tmp_path):
     with coverage.open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
     fields = [field for field in rows[0] if field != "un_m49_official_name"]
+    rows = [{field: row[field] for field in fields} for row in rows]
     _write_csv(coverage, fields, rows)
 
     with pytest.raises(ValueError, match="un_m49_official_name"):
