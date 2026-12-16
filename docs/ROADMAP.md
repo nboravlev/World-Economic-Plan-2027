@@ -35,7 +35,11 @@
 - [x] Implement a raw-source audit for Grand Total item 2901, preserving all observed element/unit candidates, flags, years and blank-value rows.
 - [x] Run the Grand Total food-energy candidate audit on the project server; identify Element 664 as the food-energy availability candidate and inspect 2024 rows, units and flags.
 - [x] Implement a food-energy geography audit against the existing WPP2024 country/area baseline and UN M49 crosswalk.
-- [ ] Run the WPP2024 food-energy geography audit on the project server and review country/area and population coverage.
+- [x] Run the WPP2024 food-energy geography audit on the project server and review country/area and population coverage.
+- [x] Add an evidence-bearing geography classification reference for food-energy coverage gaps.
+- [x] Add a post-processing audit for gap categories, population totals, population ranking and required CSV schema validation.
+- [x] Add a separate official alternative-source inventory; do not merge candidates into FAOSTAT.
+- [ ] Run the coverage-gap classification tool on the project server and review category population totals and alternative-source inventory.
 - [ ] Implement and validate population-weighted food-energy availability and scenario-requirement comparisons with explicit coverage.
 - [ ] Expose the validated empirical food baseline in a dedicated Streamlit view, separate from synthetic optimization.
 - [ ] Map FAOSTAT elements and products into explicit physical balance categories.
