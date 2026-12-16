@@ -62,6 +62,7 @@ FOOD_GEOGRAPHY_COLUMNS = (
     "official_name",
     "classification",
     "population_match",
+    "name_match",
     "reference_year",
     "value_kcal_capita_day",
     "unit",
@@ -72,7 +73,7 @@ FOOD_GEOGRAPHY_COLUMNS = (
 WPP_COVERAGE_COLUMNS = (
     "region_id",
     "m49_code",
-    "wpp_location",
+    "un_m49_official_name",
     "iso3_code",
     "population_persons",
     "population_source_dataset",
@@ -338,6 +339,10 @@ def audit_food_energy_wpp_geography(
             "official_name": official_name,
             "classification": classification,
             "population_match": population_match,
+            "name_match": (
+                str(_normalized_name(food_row["area"]) == _normalized_name(official_name)).lower()
+                if official_name else ""
+            ),
             "reference_year": FOOD_REFERENCE_YEAR,
             "value_kcal_capita_day": value,
             "unit": food_row["unit"],
@@ -374,7 +379,7 @@ def audit_food_energy_wpp_geography(
         wpp_coverage_rows.append({
             "region_id": observation.region_id,
             "m49_code": code,
-            "wpp_location": crosswalk[code]["official_name"],
+            "un_m49_official_name": crosswalk[code]["official_name"],
             "iso3_code": crosswalk[code].get("iso_alpha3", ""),
             "population_persons": int(observation.value),
             "population_source_dataset": observation.source_dataset,
