@@ -136,7 +136,7 @@ def test_audits_faostat_geographies_against_wpp_and_excludes_aggregates(tmp_path
     )
     assert report["population_coverage"][
         "population_weighted_food_supply_kcal_capita_day"
-    ] == "2.5E+3"
+    ] == "2500"
 
     with (output / "wpp_food_energy_country_area_coverage.csv").open(
         encoding="utf-8", newline=""
