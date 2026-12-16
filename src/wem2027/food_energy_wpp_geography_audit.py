@@ -374,8 +374,8 @@ def audit_food_energy_wpp_geography(
         wpp_coverage_rows.append({
             "region_id": observation.region_id,
             "m49_code": code,
-            "wpp_location": observation.region_id,
-            "iso3_code": "",
+            "wpp_location": crosswalk[code]["official_name"],
+            "iso3_code": crosswalk[code].get("iso_alpha3", ""),
             "population_persons": int(observation.value),
             "population_source_dataset": observation.source_dataset,
             "faostat_present": str(faostat_present).lower(),
