@@ -3,10 +3,8 @@ import json
 
 import pytest
 
+from wem2027.food_energy_wpp_geography_audit import audit_food_energy_wpp_geography
 from wem2027.population import SOURCE_DATASET, UPDATE_SOURCE_DATASET
-from wem2027.food_energy_wpp_geography_audit import (
-    audit_food_energy_wpp_geography,
-)
 
 POPULATION_FIELDS = [
     "observation_id", "variable", "value", "unit", "region_id",
