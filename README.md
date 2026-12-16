@@ -3,7 +3,8 @@
 A transparent, data-driven framework for assessing whether the world economy can provide a decent baseline of goods and services to the global population in 2027.
 
 ## Status
-Research and prototype stage. The Streamlit interface provides two separate views: a clearly labelled synthetic regional-balance demonstration and an empirical population explorer based on UN WPP 2024 projections for 2027. The population view is not a complete supply-demand balance. FAOSTAT food-balance ingestion is implemented but awaits import and validation of the downloaded source release. No results are a validated global economic plan until calibrated against traceable statistical sources and independently reviewed.
+
+Research and prototype stage. The Streamlit interface provides two separate views: a clearly labelled synthetic regional-balance demonstration and an empirical population explorer based on UN WPP 2024 projections for 2027. The population view is not a complete supply-demand balance. The FAOSTAT Food Balances importer has been run on the project server for 2010–2024; the empirical food baseline and its nutritional requirement comparison are not yet implemented or validated. No results are a validated global economic plan until calibrated against traceable statistical sources and independently reviewed.
 
 ## Principles
 
@@ -34,7 +35,7 @@ Synthetic data may test software and demonstrate the interface, but must be visi
 
 ## Run the web interface
 
-See [docs/RUNNING.md](docs/RUNNING.md) for server setup, .env configuration, Docker deployment, tests and data-ingestion examples. See [docs/EMPIRICAL_POPULATION_EXPLORER.md](docs/EMPIRICAL_POPULATION_EXPLORER.md) for the empirical population view and its scope. See [docs/FAOSTAT_FOOD_BALANCES.md](docs/FAOSTAT_FOOD_BALANCES.md) for the FAOSTAT importer and its accounting limitations.
+See [docs/RUNNING.md](docs/RUNNING.md) for server setup, .env configuration, Docker deployment, tests and data-ingestion examples. See [docs/EMPIRICAL_POPULATION_EXPLORER.md](docs/EMPIRICAL_POPULATION_EXPLORER.md) for the empirical population view and its scope. See [docs/FAOSTAT_FOOD_BALANCES.md](docs/FAOSTAT_FOOD_BALANCES.md) for the FAOSTAT importer and its accounting limitations. The food-model objective, accounting contract and first-screen specification are in [docs/FOOD_BALANCE_MODEL.md](docs/FOOD_BALANCE_MODEL.md).
 
 ## Development workflow
 
