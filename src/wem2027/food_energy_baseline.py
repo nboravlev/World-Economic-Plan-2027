@@ -38,8 +38,8 @@ COVERAGE_REQUIRED_COLUMNS = {
 }
 FOOD_REQUIRED_COLUMNS = {
     "area_code_m49", "faostat_area", "classification", "population_match",
-    "reference_year", "value_kcal_capita_day", "unit", "flag",
-    "flag_description", "note",
+    "item_code", "item", "element_code", "element", "reference_year",
+    "value_kcal_capita_day", "unit", "flag", "flag_description", "note",
 }
 COVERAGE_STATUSES = {
     "matched_value", "blank_faostat_value", "missing_faostat_row",
@@ -205,10 +205,13 @@ def build_food_energy_baseline(
         code = row["area_code_m49"].strip().zfill(3)
         if code in food_by_code:
             raise ValueError(f"Duplicate FAOSTAT country/area row for M49 {code}")
-        if row["item_code"].strip() != ITEM_CODE:
-            raise ValueError(f"Unexpected FAOSTAT item code for M49 {code}")
-        if row["element_code"].strip() != ELEMENT_CODE:
-            raise ValueError(f"Unexpected FAOSTAT element code for M49 {code}")
+        if row["item_code"].strip() != ITEM_CODE or row["item"].strip() != ITEM_LABEL:
+            raise ValueError(f"Unexpected FAOSTAT item metadata for M49 {code}")
+        if (
+            row["element_code"].strip() != ELEMENT_CODE
+            or row["element"].strip() != ELEMENT_LABEL
+        ):
+            raise ValueError(f"Unexpected FAOSTAT element metadata for M49 {code}")
         if row["reference_year"].strip() != str(FOOD_REFERENCE_YEAR):
             raise ValueError(f"Unexpected FAOSTAT reference year for M49 {code}")
         if row["unit"].strip() != FOOD_UNIT:
