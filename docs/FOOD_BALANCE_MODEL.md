@@ -213,7 +213,22 @@ The first empirical baseline is acceptable only when:
 This document fixes the objective, accounting layers, initial comparison, taxonomy safeguards, result contract and first-screen requirements.
 
 ### Increment B — data readiness audit
-Produce a compact machine-readable audit of the imported 2010–2024 file: exact candidate total-energy item/element rows, units, years, country/area coverage, flags and missingness. Verify the 2024 candidate against source metadata before calculation.
+The raw-source audit tool is `wem2027.food_energy_readiness_audit`. Run it against the original FAOSTAT bulk CSV, not only the normalized file, because the normalized importer intentionally omits blank-value rows.
+
+```bash
+docker compose run --rm wem2027 \
+  -m wem2027.food_energy_readiness_audit \
+  'data/raw/faostat_food_balances/FoodBalanceSheets_E_All_Data_(Normalized).csv' \
+  --output-dir data/derived/food_energy_candidate_audit
+```
+
+The audit filters item code `2901` by default and produces:
+- `food_energy_candidate_audit.json`: source checksum, row counts, item labels, period, geography count and audit caveats;
+- `food_energy_candidate_elements.csv`: every observed element-code/label/unit combination, with year span, flags, area coverage and blank/nonblank counts;
+- `food_energy_candidate_years.csv`: the same coverage split by reference year;
+- `food_energy_candidate_target_year_rows.csv`: all Grand Total rows for 2024, including blank values.
+
+This is discovery, not semantic validation. It does not assume an element code, infer country-versus-aggregate geography, or select a candidate automatically. Review the 2024 rows against the official FAOSTAT FBS element definition and the source release. The FAOSTAT API documents an `elements` dimension codelist for domain `FBS`; preserve its raw response and retrieval metadata. Treat API query/filter codes and bulk-file display codes as potentially distinct until their correspondence is demonstrated. Then review flags, units, duplicates and the project's UN M49 geography crosswalk before any calculation.
 
 ### Increment C — baseline calculation
 Implement tested country/area alignment, population-weighted availability, scenario requirement and coverage-aware regional/global gaps. No optimizer yet.

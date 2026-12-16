@@ -32,7 +32,8 @@
 - [x] Run the `show_lists=true/false` probe on the project server; the 99-record responses had no changed fields or candidate membership metadata.
 - [ ] Resolve provisional aggregate candidates against a code-bearing, versioned official Food Balances classification reference.
 - [x] Define the global food-balance objective, accounting layers, initial energy comparison, result contract and first web-screen specification.
-- [ ] Audit imported FAOSTAT rows for the exact Grand Total food-energy item/element combination, units, years, flags and country/area coverage.
+- [x] Implement a raw-source audit for Grand Total item 2901, preserving all observed element/unit candidates, flags, years and blank-value rows.
+- [ ] Run the Grand Total food-energy candidate audit on the project server; verify the 2024 element definition, units, flags and country/area coverage against source metadata.
 - [ ] Implement and validate population-weighted food-energy availability and scenario-requirement comparisons with explicit coverage.
 - [ ] Expose the validated empirical food baseline in a dedicated Streamlit view, separate from synthetic optimization.
 - [ ] Map FAOSTAT elements and products into explicit physical balance categories.
