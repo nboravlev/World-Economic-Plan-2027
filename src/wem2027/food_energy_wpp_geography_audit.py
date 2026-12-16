@@ -31,6 +31,42 @@ ELEMENT_UNIT = "kcal/cap/d"
 FOOD_REFERENCE_YEAR = 2024
 POPULATION_YEAR = 2027
 
+# WPP2024 contains a separate statistical geography for code 158. The
+# current UNSD M49 list does not show it as a separate country/area; UNSD says
+# it is considered part of China (156), while code 158 may be used for
+# statistical purposes. Keep this as a source-labelled WPP supplement rather
+# than inserting it into the canonical M49 crosswalk.
+WPP_STATISTICAL_GEOGRAPHY_OVERRIDES = {
+    "158": {
+        "m49_code": "158",
+        "official_name": "China, Taiwan Province of China",
+        "classification": "country_or_area",
+        "iso_alpha2": "TW",
+        "iso_alpha3": "TWN",
+        "global_code": "001",
+        "global_name": "World",
+        "region_code": "142",
+        "region_name": "Asia",
+        "subregion_code": "030",
+        "subregion_name": "Eastern Asia",
+        "intermediate_region_code": "",
+        "intermediate_region_name": "",
+    }
+}
+WPP_STATISTICAL_GEOGRAPHY_SOURCE = (
+    "UN WPP 2024 Data Portal location metadata; M49 158 statistical-use "
+    "supplement, not a row in the current UNSD M49 list."
+)
+WPP_STATISTICAL_GEOGRAPHY_SOURCE_URL = (
+    "https://population.un.org/dataportal/data/indicators/19/locations/158/"
+    "start/1980/end/2026/metadata/metadatalocations"
+)
+UNSD_M49_CODE_158_NOTE = (
+    "UNSD states that Taiwan Province of China is not shown separately in "
+    "the current M49 list and is considered part of China (156); code 158 "
+    "may be used for strictly statistical purposes."
+)
+
 CROSSWALK_COLUMNS = {
     "m49_code",
     "official_name",
@@ -146,6 +182,18 @@ def _load_crosswalk(path: Path) -> dict[str, dict[str, str]]:
     if not crosswalk:
         raise ValueError("UN M49 crosswalk contains no rows")
     return crosswalk
+
+
+def _apply_wpp_statistical_geography_supplement(
+    crosswalk: dict[str, dict[str, str]],
+) -> tuple[dict[str, dict[str, str]], list[str]]:
+    """Add explicitly sourced WPP statistical geographies missing from M49."""
+    applied: list[str] = []
+    for code, metadata in WPP_STATISTICAL_GEOGRAPHY_OVERRIDES.items():
+        if code not in crosswalk:
+            crosswalk[code] = dict(metadata)
+            applied.append(code)
+    return crosswalk, applied
 
 
 def _load_food_energy_rows(path: Path) -> dict[str, dict[str, str]]:
@@ -283,7 +331,11 @@ def audit_food_energy_wpp_geography(
     destination = Path(output_dir)
     destination.mkdir(parents=True, exist_ok=True)
 
-    crosswalk = _load_crosswalk(crosswalk_file)
+    official_crosswalk = _load_crosswalk(crosswalk_file)
+    official_crosswalk_codes = set(official_crosswalk)
+    crosswalk, applied_geography_supplements = (
+        _apply_wpp_statistical_geography_supplement(dict(official_crosswalk))
+    )
     food_by_code = _load_food_energy_rows(food_path)
     population_by_region = _load_population(population_file)
     validation_path = (
@@ -453,14 +505,27 @@ def audit_food_energy_wpp_geography(
         "geography": {
             "crosswalk_file": str(crosswalk_file),
             "crosswalk_sha256": _sha256(crosswalk_file),
-            "crosswalk_record_count": len(crosswalk),
+            "crosswalk_record_count": len(official_crosswalk),
+            "effective_crosswalk_record_count": len(crosswalk),
+            "wpp_statistical_geography_supplements_applied": (
+                applied_geography_supplements
+            ),
+            "wpp_statistical_geography_supplement_source": (
+                WPP_STATISTICAL_GEOGRAPHY_SOURCE
+            ),
+            "wpp_statistical_geography_supplement_source_url": (
+                WPP_STATISTICAL_GEOGRAPHY_SOURCE_URL
+            ),
             "faostat_classification_counts": dict(sorted(classification_counts.items())),
             "faostat_country_area_count": len(country_area_food_codes),
             "faostat_country_areas_not_in_wpp2024": sorted(
                 country_area_food_codes - set(population_by_code)
             ),
             "faostat_codes_unmatched_to_m49": sorted(
-                code for code, row in food_by_code.items() if code not in crosswalk
+                code for code in food_by_code if code not in official_crosswalk_codes
+            ),
+            "faostat_codes_matched_by_wpp_statistical_supplement": sorted(
+                code for code in food_by_code if code in applied_geography_supplements
             ),
             "faostat_world_aggregate_value_kcal_capita_day": (
                 world_aggregate["value"].strip() if world_aggregate else None
@@ -509,6 +574,13 @@ def audit_food_energy_wpp_geography(
             (
                 "M49 country/area records absent from WPP2024 are not silently treated "
                 "as aggregates or matched by name."
+            ),
+            (
+                "WPP statistical geography code 158 is supplemented from WPP2024 "
+                "location metadata because it is not shown separately in the current "
+                "UNSD M49 list; UNSD describes it as part of China (156) for M49 "
+                "purposes while allowing code 158 for statistical use. It is not "
+                "inserted into or represented as a row from the canonical M49 crosswalk."
             ),
         ],
         "outputs": {
