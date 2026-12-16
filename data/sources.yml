@@ -37,8 +37,8 @@ sources:
     intended_use: Reconcile observed Food Balances item and aggregate-item codes and labels against both official domain codelists
     evidence_class: observed
     access: Public FAOSTAT API; preserve a local raw JSON snapshot and its checksum
-    integration_status: reconciliation_tool_implemented_pending_server_run
-    notes: The FAOSTAT API exposes separate items and itemsagg codelists. Preserve both raw JSON snapshots, retrieval timestamps and checksums. Reconciliation against either list establishes only domain-native code/label identity; it does not prove leaf status, CPC/FCL equivalence, or processing relations.
+    integration_status: item_code_reconciliation_and_show_lists_probe_run
+    notes: The FAOSTAT API exposes separate items and itemsagg codelists. Preserve both raw JSON snapshots, retrieval timestamps and checksums. Reconciliation against either list establishes only domain-native code/label identity; it does not prove leaf status, CPC/FCL equivalence, or processing relations. The November 2026 dimension-codelist show_lists=true/false probe returned 99 records in each response with no changed fields or candidate membership metadata; this does not establish FBS hierarchy membership.
 
   - source_id: FAO_FBS_RESOURCE_HANDBOOK_2025
     provider: Food and Agriculture Organization of the United Nations
