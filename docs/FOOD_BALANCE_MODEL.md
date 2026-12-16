@@ -230,6 +230,33 @@ The audit filters item code `2901` by default and produces:
 
 This is discovery, not semantic validation. It does not assume an element code, infer country-versus-aggregate geography, or select a candidate automatically. Review the 2024 rows against the official FAOSTAT FBS element definition and the source release. The FAOSTAT API documents an `elements` dimension codelist for domain `FBS`; preserve its raw response and retrieval metadata. Treat API query/filter codes and bulk-file display codes as potentially distinct until their correspondence is demonstrated. Then review flags, units, duplicates and the project's UN M49 geography crosswalk before any calculation.
 
+### Increment B2 — WPP2024 geography alignment
+
+The geography audit tool is `wem2027.food_energy_wpp_geography_audit`. It reuses the existing 2027 population observations (237 WPP2024 country/area records, including the official 2026-01-19 Togo interim update) and the existing UN M49 crosswalk. It does not create a second country list or modify the population baseline.
+
+Run it after the raw-source candidate audit and after the UN M49 crosswalk has been generated:
+
+```bash
+docker compose run --rm wem2027 \
+  -m wem2027.food_energy_wpp_geography_audit \
+  data/derived/food_energy_candidate_audit/food_energy_candidate_target_year_rows.csv \
+  data/derived/population_2027.csv \
+  data/derived/food_balance_geography/un_m49_geography_crosswalk.csv \
+  --population-validation data/derived/population_2027_validation.json \
+  --output-dir data/derived/food_energy_wpp_geography_audit
+```
+
+The audit is intentionally pinned to FAOSTAT item `2901`, element `664`, reference year `2024`, and unit `kcal/cap/d`. It checks that the population input contains the expected 237 country/area rows and that the Togo record is attributed to `WPP2024_Demographic_Indicators_Medium_Update_2026-01-19`.
+
+Outputs:
+- `food_energy_wpp_geography_audit.json`: source hashes, WPP population total, optional published-World residual, FAOSTAT geography classifications, coverage counts, population coverage and a population-weighted diagnostic.
+- `faostat_food_energy_geographies.csv`: every selected FAOSTAT geography, its UN M49 classification, match status and original value/flag.
+- `wpp_food_energy_country_area_coverage.csv`: all 237 WPP country/area records, including missing FAOSTAT rows and blank values as distinct statuses.
+
+FAOSTAT global, regional, subregional and intermediate-region aggregates are retained as separate records and excluded from country/area coverage calculations. Codes absent from the UN M49 crosswalk remain unmatched; country/area codes absent from WPP2024 are not silently reclassified as aggregates. The published FAOSTAT World value is reported separately and is never added to country observations.
+
+The population-weighted Element 664 value is a coverage diagnostic using the 2027 WPP population weights. It is not a 2027 food-supply forecast, requirement comparison or complete nutrition assessment. Missing rows and blank values are never converted to zero. If the optional WPP validation manifest is present, its published World aggregate and post-Togo-update residual are reported separately from the country/area population sum.
+
 ### Increment C — baseline calculation
 Implement tested country/area alignment, population-weighted availability, scenario requirement and coverage-aware regional/global gaps. No optimizer yet.
 
