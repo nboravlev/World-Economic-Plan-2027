@@ -137,6 +137,34 @@ def test_builds_country_and_regional_baseline_with_scenario(tmp_path):
     assert saved["scenario"]["evidence_class"] == "scenario_assumption"
 
 
+def test_global_coverage_share_is_not_overwritten_by_regional_share(tmp_path):
+    coverage, food, geography = _inputs(tmp_path)
+    with geography.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    # Make the final regional group fully covered while global coverage is low.
+    rows[-1]["region_code"] = "999"
+    rows[-1]["region_name"] = "Test Region"
+    rows[-1]["subregion_code"] = "999"
+    rows[-1]["subregion_name"] = "Test Subregion"
+    _write(geography, GEOGRAPHY_FIELDS, rows)
+
+    summary = build_food_energy_baseline(
+        coverage, food, geography, output_dir=tmp_path / "out"
+    )
+
+    assert summary["coverage"]["population_coverage_share"] == str(2000 / 237000)
+    assert summary["coverage"]["population_coverage_share"] != "1"
+    with (tmp_path / "out" / "food_energy_regional_baseline.csv").open(
+        encoding="utf-8", newline=""
+    ) as stream:
+        regional_rows = list(csv.DictReader(stream))
+    test_region = next(
+        row for row in regional_rows
+        if row["aggregation_level"] == "region" and row["geography_code"] == "999"
+    )
+    assert test_region["population_coverage_share"] == "1"
+
+
 def test_ignores_crosswalk_geographies_outside_wpp_universe(tmp_path):
     coverage, food, geography = _inputs(tmp_path)
     with geography.open(encoding="utf-8", newline="") as stream:
