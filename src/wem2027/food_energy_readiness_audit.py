@@ -87,7 +87,10 @@ def audit_food_energy_candidates(
 
     with source.open("r", encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
-        missing_columns = set(RAW_COLUMNS.values()) - set(reader.fieldnames or ())
+        required_columns = set(RAW_COLUMNS.values()) - {
+            RAW_COLUMNS["flag_description"]
+        }
+        missing_columns = required_columns - set(reader.fieldnames or ())
         if missing_columns:
             raise ValueError(
                 "Raw FAOSTAT CSV is missing columns: "
