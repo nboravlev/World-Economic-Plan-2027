@@ -1,0 +1,237 @@
+# Global food-balance model — scope and first release contract
+
+## 1. Purpose
+
+The food block answers a practical question within WEM-2027:
+
+> Under an explicit and revisable decent-consumption standard, does the available food supply appear sufficient for the population in 2027, where are the gaps, and what physical changes would be required to close them?
+
+The block is a planning model, not a food-statistics catalogue. FAOSTAT, UN WPP and later nutrition and production sources are inputs. The user-facing result is a traceable comparison of requirements, availability and regional gaps.
+
+The first release is deliberately narrower than a complete food-system optimization model. It establishes a defensible baseline and makes its limitations visible. It must not claim that a calorie comparison proves dietary adequacy, household access or operational feasibility.
+
+## 2. Questions and outputs
+
+The block is developed toward five answers:
+
+1. **Requirement:** how much food energy and, later, which nutrients and food groups are required by the 2027 population under the selected consumption standard?
+2. **Availability:** what food supply is recorded in the source accounts, by country/area, year and commodity?
+3. **Gap:** how does recorded availability compare with the scenario requirement, globally and regionally?
+4. **Rebalancing:** which regional surpluses and deficits could in principle be connected through trade, storage and transport?
+5. **Production implications:** what additional production, land, water, energy, labour and logistics might be required?
+
+The first model increment covers questions 1–3 at an explicitly limited level. Questions 4–5 require later trade, stocks, logistics, production-capacity and resource models.
+
+## 3. Accounting layers — keep them separate
+
+### 3.1 Population denominator
+
+Use the project's UN WPP 2024 Medium-variant 1 July 2027 country/area population observations, including the documented Togo interim update. Use country/area records identified by UN M49. Do not add published regional or World aggregates to country/area records.
+
+Population is an estimated projection, not an observed 2027 count.
+
+### 3.2 Observed food availability
+
+Use FAOSTAT Food Balance Sheets (November 2026 release, reference years 2010–2024) as the initial empirical source.
+
+The normalized source grain remains:
+
+`area × item × element × year × source unit`
+
+Keep FAOSTAT's item code, element code, original label, unit, flag, note and provenance. Do not reinterpret every element as production or consumption. In particular:
+
+- production, imports, exports, stock variation, feed, seed, processing, food, losses and other uses are distinct account entries;
+- a subtotal must not be added to its constituent flows;
+- blank values remain missing, never zero;
+- country/area records and published geographic aggregates must not be summed together;
+- FAOSTAT food availability is not household intake, individual dietary intake or equitable access.
+
+### 3.3 Scenario requirement
+
+Requirement is a normative scenario input, not a FAOSTAT observation.
+
+For the first comparable baseline, allow an explicitly supplied daily food-energy requirement in kcal/person/day. Calculate regional and global requirement using the 2027 population denominator:
+
+`requirement_kcal_per_day = population_persons × requirement_kcal_per_person_day`
+
+Annual totals, if displayed, must state the 365-day convention. Keep daily and annual quantities distinct.
+
+No default normative value is embedded in the model. The user-selected value, its source or rationale, target population, effective year and evidence class must be visible. A single per-capita value is a screening assumption, not a complete nutrition standard.
+
+A later nutrition basket must replace the single scalar with evidence-based requirements that can account for age, sex, pregnancy/lactation where appropriate, activity and other relevant population characteristics. It must cover dietary energy and relevant nutrients, and distinguish nutrient requirements from food commodities.
+
+### 3.4 Comparison
+
+The initial comparison is between:
+- FAOSTAT's validated total food-supply energy indicator, expressed in kcal/person/day, for the matching country/area and reference year; and
+- the scenario requirement in the same unit and time basis.
+
+The exact FAOSTAT item and element codes, labels, units and availability must be resolved from the downloaded source metadata and the imported data. Do not hard-code an assumed element code or infer it from a label fragment.
+
+The existing item-role registry identifies item code `2901` as `grand_total / validated`. It is a candidate for the total-food comparison, subject to confirming that the selected element is defined for that item and that the row is not a geographic aggregate. This is a targeted use of the grand total; it does not make the other provisional hierarchy edges safe for cross-item summation.
+
+For a region or the world, calculate a population-weighted per-capita availability from covered country/area records:
+
+`weighted_availability = Σ(availability_r × population_r) / Σ(population_r)`
+
+Use only records with compatible year, unit, element and geography. Report the population share covered by valid food-availability observations. Do not silently treat missing country observations as zero or extrapolate them without a separately labelled method.
+
+The gap is:
+
+`gap_kcal_per_person_day = availability - requirement`
+
+A negative value indicates a shortfall against the selected scenario assumption; a positive value indicates availability above that benchmark. It is not proof of household-level food security or a feasible distribution plan.
+
+## 4. Product taxonomy and aggregation policy
+
+The source-native FAOSTAT item code remains the primary product identifier. External classifications (CPC, FCL, HS) are separate code systems and require explicit, versioned correspondence tables. Numeric-code equality is not a mapping rule.
+
+The current state is intentionally conservative:
+
+- official `items` and `itemsagg` codelists reconcile the observed codes and labels, but code/label identity does not establish a leaf or additive role;
+- the FAO 2025 FBS handbook supplies aggregation levels and group names, but the project's 23 code-linked candidate edges remain provisional;
+- the API `show_lists=true/false` probe returned 99 records in each response, no code changes, no changed fields and no candidate membership fields;
+- no cross-item disjoint sum is currently authorized by the validated-leaf registry.
+
+Consequences for the first release:
+
+1. Use the validated Grand Total item only for the total-energy comparison, if its element definition and coverage pass validation.
+2. Keep detailed commodity observations at their native item codes and units.
+3. Display provisional categories only as labelled classifications or research groupings; do not calculate their totals.
+4. Never add a parent aggregate to its children, or primary and derived products, without a validated disjoint membership and accounting-basis rule.
+5. Keep mass, energy, protein, fat and monetary values in separate measures. Conversions require versioned, applicable factors and explicit transformations.
+
+The first release does not need a fully resolved commodity tree to compare total food-energy availability with a scenario energy requirement. The commodity tree is required for defensible product-group breakdowns, commodity-basket calculations and production planning.
+
+## 5. Geographic and temporal rules
+
+- Canonical country/area key: `UN_M49:<zero-padded code>`.
+- First release geography: source country/area records only.
+- Macro-regions: derive from an explicit, versioned UN M49 crosswalk; never infer membership from display names.
+- Reference year: 2027 population requirement compared initially with the latest available FAOSTAT year, 2024. The UI must label this as a historical availability baseline, not a 2027 forecast.
+- Historical trend: retain 2010–2024 where coverage and definitions are comparable. Do not interpolate or forecast to 2027 without a separately specified model.
+- A country/area with missing data is uncovered, not food-deficient by default.
+
+## 6. First-release data contract
+
+### Scenario inputs
+
+A named scenario must retain at least:
+
+- scenario identifier and version;
+- target year (2027);
+- population source and population release;
+- requirement value and unit (`kcal/person/day`);
+- requirement source/rationale and evidence class (`scenario_assumption` unless a sourced standard is encoded);
+- comparison food-balance reference year (initially 2024);
+- geographic aggregation method and crosswalk version;
+- creation timestamp and model version.
+
+### Comparable country/area observations
+
+The calculation layer must resolve and retain:
+
+- UN M49 country/area identifier;
+- population persons for 2027;
+- FAOSTAT area identifier and source area label;
+- FAOSTAT item code and label;
+- FAOSTAT element code and label;
+- source year, value and exact unit;
+- source flag and evidence/provenance metadata;
+- inclusion/exclusion status and a machine-readable reason.
+
+### Regional/global result
+
+For every region and scenario, expose:
+
+- population denominator;
+- population covered by valid availability data and coverage percentage;
+- population-weighted food-energy availability (kcal/person/day);
+- scenario requirement (kcal/person/day);
+- difference (kcal/person/day);
+- availability-to-requirement ratio, only when requirement is positive;
+- total daily and annual energy requirement, with explicit time basis;
+- source year, source release, input hashes and transformation/version identifiers;
+- quality warnings and exclusions.
+
+A result with insufficient coverage or unresolved item/element semantics must be marked unavailable or provisional, not converted into a numeric headline.
+
+## 7. First web screen
+
+The first empirical food screen should be a **Food and nutrition baseline**, separate from both the synthetic optimizer demo and the empirical population explorer.
+
+### Header and controls
+
+Show:
+- scenario name and target year;
+- comparison baseline year (2024 initially);
+- geographic scope (World, macro-region, country/area);
+- selected daily energy requirement and its source/rationale;
+- evidence and data-coverage status.
+
+Do not provide an unlabelled default consumption norm.
+
+### Headline indicators
+
+Show four primary indicators:
+
+1. Population in scope.
+2. Population coverage of the food-availability source.
+3. Food-energy availability (kcal/person/day).
+4. Difference from the selected requirement (kcal/person/day and percentage).
+
+If the calculation is not validated, show a clear unavailable/provisional state and the reason instead of fabricated or synthetic values.
+
+### Analytical views
+
+- **Availability vs requirement:** comparable kcal/person/day values by selected region.
+- **Regional comparison:** table or map of availability, requirement, gap and population coverage.
+- **Historical context:** 2010–2024 availability trend where source definitions and coverage permit.
+- **Commodity explorer:** source-native item observations with element, unit and evidence metadata. Cross-item totals remain disabled unless aggregation is validated.
+- **Methodology and data quality:** source release, reference years, missing coverage, exclusions, flags, transformations and known limitations.
+
+The first screen must not display invented tonnes, food-group coverage percentages, shortage counts or production recommendations. Those become available only after the relevant mappings and calculations exist.
+
+## 8. Validation and acceptance criteria
+
+The first empirical baseline is acceptable only when:
+
+1. Population and food records are restricted to compatible country/area geography.
+2. The selected FAOSTAT total-energy item and element are identified by exact source codes and validated definitions.
+3. The selected indicator is present with the expected unit and a documented reference year.
+4. Population-weighted aggregation is tested against a hand-calculated fixture.
+5. Missing observations reduce coverage and never become zero.
+6. Duplicate or incompatible area/year/item/element observations are rejected or explicitly resolved.
+7. Global and regional outputs preserve coverage denominators and provenance.
+8. The requirement is an explicit scenario input, not an undocumented constant.
+9. UI labels the 2024 availability vs 2027 requirement comparison as a baseline comparison, not a 2027 supply forecast.
+10. No provisional commodity hierarchy is used to create additive cross-item totals.
+
+## 9. Delivery sequence
+
+### Increment A — model specification
+This document fixes the objective, accounting layers, initial comparison, taxonomy safeguards, result contract and first-screen requirements.
+
+### Increment B — data readiness audit
+Produce a compact machine-readable audit of the imported 2010–2024 file: exact candidate total-energy item/element rows, units, years, country/area coverage, flags and missingness. Verify the 2024 candidate against source metadata before calculation.
+
+### Increment C — baseline calculation
+Implement tested country/area alignment, population-weighted availability, scenario requirement and coverage-aware regional/global gaps. No optimizer yet.
+
+### Increment D — empirical Streamlit screen
+Connect only the validated baseline result. Keep synthetic optimization visibly separate. Add source/methodology disclosure and downloadable provenance-preserving tables.
+
+### Increment E — commodity basket and physical production model
+Develop a versioned food-group basket and validated item mappings, nutrient/edible-portion conversions, commodity production and utilization accounts, trade, stocks and losses. Then connect land, water, energy, labour, capacity and logistics constraints.
+
+## 10. Explicit non-goals of the first release
+
+- A complete diet-quality or public-health assessment.
+- A claim about actual household intake, affordability or equal access.
+- A 2027 production forecast from 2024 availability data.
+- A full FAOSTAT commodity hierarchy or CPC/FCL crosswalk.
+- Commodity conversion, processing or primary-equivalent calculations without validated factors.
+- Trade optimization, production expansion, resource allocation or monetary cost optimization.
+- A declaration that the world can or cannot provide a decent standard of living.
+
+These remain later model layers and must not be implied by the first baseline.
