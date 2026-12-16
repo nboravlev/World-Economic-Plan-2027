@@ -270,7 +270,8 @@ def audit_food_energy_candidates(
     duplicate_examples = [
         {
             "area_code_m49": key[0],
-            "element_code": key[1],
+            "item_code": key[1],
+            "element_code": key[2],
             "reference_year": key[3],
             "unit": key[4],
             "occurrences": count,
