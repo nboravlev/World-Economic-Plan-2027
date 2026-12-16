@@ -327,7 +327,7 @@ docker compose run --rm wem2027 \
   -m wem2027.food_energy_baseline \
   data/derived/food_energy_coverage_gap_classification/wpp_food_energy_country_area_coverage_classified.csv \
   data/derived/food_energy_wpp_geography_audit/faostat_food_energy_geographies.csv \
-  data/derived/food_balance_geography/un_m49_geography_crosswalk.csv \\
+  data/derived/food_balance_geography/un_m49_geography_crosswalk.csv \
   --output-dir data/derived/food_energy_baseline
 ```
 
