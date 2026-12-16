@@ -85,6 +85,15 @@ def _inputs(tmp_path):
             "intermediate_region_code": "", "intermediate_region_name": "",
         })
 
+    crosswalk_rows.append({
+        "m49_code": "998", "official_name": "Legacy Territory",
+        "classification": "country_or_area", "iso_alpha2": "",
+        "iso_alpha3": "", "global_code": "001", "global_name": "World",
+        "region_code": "002", "region_name": "Africa", "subregion_code": "",
+        "subregion_name": "", "intermediate_region_code": "",
+        "intermediate_region_name": "",
+    })
+
     food_rows = [
         {
             "area_code_m49": code, "area": name, "item_code": "2901",
@@ -98,6 +107,7 @@ def _inputs(tmp_path):
             ("768", "Togo", ""),
             ("001", "World", "3024.16"),
             ("002", "Africa", "2700"),
+            ("998", "Legacy Territory", "1900"),
             ("999", "Unknown", "1800"),
         ]
     ]
@@ -118,12 +128,13 @@ def test_audits_faostat_geographies_against_wpp_and_excludes_aggregates(tmp_path
     assert report["food_source"]["faostat_geography_count"] == 5
     assert report["population_source"]["country_area_count"] == 237
     assert report["geography"]["faostat_classification_counts"] == {
-        "country_or_area": 2,
+        "country_or_area": 3,
         "global_aggregate": 1,
         "region_aggregate": 1,
         "unmatched_m49": 1,
     }
     assert report["geography"]["faostat_world_aggregate_value_kcal_capita_day"] == "3024.16"
+    assert report["geography"]["faostat_country_areas_not_in_wpp2024"] == ["998"]
     assert report["population_coverage"]["coverage_status_counts"] == {
         "blank_faostat_value": 1,
         "matched_value": 1,
@@ -154,6 +165,8 @@ def test_audits_faostat_geographies_against_wpp_and_excludes_aggregates(tmp_path
     world = next(row for row in geographies if row["area_code_m49"] == "001")
     assert world["classification"] == "global_aggregate"
     assert world["population_match"] == "not_applicable_aggregate"
+    legacy = next(row for row in geographies if row["area_code_m49"] == "998")
+    assert legacy["population_match"] == "not_in_wpp2024"
     assert (output / "food_energy_wpp_geography_audit.json").exists()
 
 
