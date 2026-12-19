@@ -111,3 +111,47 @@ def test_rejects_duplicate_observed_item_codes(tmp_path):
 
     with pytest.raises(ValueError, match="Duplicate observed item code"):
         build_food_balance_mapping(profile, reconciliation, roles, elements, tmp_path / "out")
+
+
+def test_reads_official_elements_bulk_csv(tmp_path):
+    profile = tmp_path / "profile"
+    profile.mkdir()
+    _write(
+        profile / "food_balance_elements.csv",
+        "element_code,element,record_count\\n"
+        "5301,Domestic supply quantity,12\\n"
+        "664,Food supply (kcal/capita/day),8\\n"
+        "9999,Unknown element,1\\n",
+    )
+    _write(
+        profile / "food_balance_items.csv",
+        "item_code,item,record_count\\n2901,Grand Total,21\\n",
+    )
+    _write(profile / "food_balance_units.csv", "unit,record_count\\n1000 t,12\\n")
+    reconciliation = tmp_path / "reconciliation.csv"
+    _write(reconciliation, "item_code,reconciliation_status\\n2901,code_and_label_match\\n")
+    roles = tmp_path / "roles.csv"
+    _write(roles, "item_code,item_role,classification_status\\n2901,grand_total,validated\\n")
+    elements = tmp_path / "FoodBalanceSheets_E_Elements.csv"
+    _write(
+        elements,
+        "Element Code,Element\\n"
+        "5301,Domestic supply quantity\\n"
+        "664,Food supply (kcal/capita/day)\\n"
+        "684,Fat supply quantity (g/capita/day)\\n",
+    )
+
+    report = build_food_balance_mapping(
+        profile, reconciliation, roles, elements, tmp_path / "out"
+    )
+
+    assert report["counts"]["official_element_codelist_records"] == 3
+    with (tmp_path / "out/food_balance_element_mapping.csv").open(
+        encoding="utf-8", newline=""
+    ) as stream:
+        mapped = {row["element_code"]: row for row in csv.DictReader(stream)}
+    assert mapped["5301"]["codelist_match_status"] == "official_code_and_label_match"
+    assert mapped["664"]["element_role"] == "per_capita_indicator"
+    assert mapped["9999"]["codelist_match_status"] == "not_found_in_official_codelist"
+    assert mapped["5301"]["source_id"] == "FAOSTAT_FBS_ELEMENTS_BULK"
+    assert "FoodBalanceSheets_E_Elements.csv" in mapped["5301"]["source_version"]
