@@ -51,15 +51,15 @@ ELEMENT_ROLES: dict[str, tuple[str, str]] = {
 }
 
 UNIT_RULES = (
-    (re.compile(r"^(1000\s*)?t(onnes?)?$", re.I), "mass", "tonne_scale_requires_review"),
-    (re.compile(r"^(1000\s*)?tonnes?$", re.I), "mass", "tonne_scale_requires_review"),
-    (re.compile(r"^kg(/cap(ita)?(/year|/yr)?)?$", re.I), "mass_or_per_capita_mass", "kilogram"),
-    (re.compile(r"^g(/cap(ita)?(/day|/d)?)?$", re.I), "mass_or_per_capita_mass", "gram"),
-    (re.compile(r"^kcal(/cap(ita)?(/day|/d)?)?$", re.I), "energy_or_per_capita_energy", "kilocalorie"),
-    (re.compile(r"^million\s*kcal$", re.I), "energy", "million_kilocalorie"),
-    (re.compile(r"^1000\s*head$", re.I), "count", "thousand_head"),
-    (re.compile(r"^head$", re.I), "count", "head"),
-    (re.compile(r"^%$", re.I), "ratio", "percent"),
+    (re.compile(r"^(1000\s*)?t(onnes?)?$", re.IGNORECASE), "mass", "tonne_scale_requires_review"),
+    (re.compile(r"^(1000\s*)?tonnes?$", re.IGNORECASE), "mass", "tonne_scale_requires_review"),
+    (re.compile(r"^kg(/cap(ita)?(/year|/yr)?)?$", re.IGNORECASE), "mass_or_per_capita_mass", "kilogram"),
+    (re.compile(r"^g(/cap(ita)?(/day|/d)?)?$", re.IGNORECASE), "mass_or_per_capita_mass", "gram"),
+    (re.compile(r"^kcal(/cap(ita)?(/day|/d)?)?$", re.IGNORECASE), "energy_or_per_capita_energy", "kilocalorie"),
+    (re.compile(r"^million\s*kcal$", re.IGNORECASE), "energy", "million_kilocalorie"),
+    (re.compile(r"^1000\s*head$", re.IGNORECASE), "count", "thousand_head"),
+    (re.compile(r"^head$", re.IGNORECASE), "count", "head"),
+    (re.compile(r"^%$", re.IGNORECASE), "ratio", "percent"),
 )
 
 def _sha256(path: Path) -> str:
