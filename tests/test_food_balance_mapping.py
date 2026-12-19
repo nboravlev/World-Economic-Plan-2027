@@ -118,27 +118,27 @@ def test_reads_official_elements_bulk_csv(tmp_path):
     profile.mkdir()
     _write(
         profile / "food_balance_elements.csv",
-        "element_code,element,record_count\\n"
-        "5301,Domestic supply quantity,12\\n"
-        "664,Food supply (kcal/capita/day),8\\n"
-        "9999,Unknown element,1\\n",
+        "element_code,element,record_count\n"
+        "5301,Domestic supply quantity,12\n"
+        "664,Food supply (kcal/capita/day),8\n"
+        "9999,Unknown element,1\n",
     )
     _write(
         profile / "food_balance_items.csv",
-        "item_code,item,record_count\\n2901,Grand Total,21\\n",
+        "item_code,item,record_count\n2901,Grand Total,21\n",
     )
-    _write(profile / "food_balance_units.csv", "unit,record_count\\n1000 t,12\\n")
+    _write(profile / "food_balance_units.csv", "unit,record_count\n1000 t,12\n")
     reconciliation = tmp_path / "reconciliation.csv"
-    _write(reconciliation, "item_code,reconciliation_status\\n2901,code_and_label_match\\n")
+    _write(reconciliation, "item_code,reconciliation_status\n2901,code_and_label_match\n")
     roles = tmp_path / "roles.csv"
-    _write(roles, "item_code,item_role,classification_status\\n2901,grand_total,validated\\n")
+    _write(roles, "item_code,item_role,classification_status\n2901,grand_total,validated\n")
     elements = tmp_path / "FoodBalanceSheets_E_Elements.csv"
     _write(
         elements,
-        "Element Code,Element\\n"
-        "5301,Domestic supply quantity\\n"
-        "664,Food supply (kcal/capita/day)\\n"
-        "684,Fat supply quantity (g/capita/day)\\n",
+        "Element Code,Element\n"
+        "5301,Domestic supply quantity\n"
+        "664,Food supply (kcal/capita/day)\n"
+        "684,Fat supply quantity (g/capita/day)\n",
     )
 
     report = build_food_balance_mapping(
