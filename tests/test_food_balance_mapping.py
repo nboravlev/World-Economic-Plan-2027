@@ -155,3 +155,90 @@ def test_reads_official_elements_bulk_csv(tmp_path):
     assert mapped["9999"]["codelist_match_status"] == "not_found_in_official_codelist"
     assert mapped["5301"]["source_id"] == "FAOSTAT_FBS_ELEMENTS_BULK"
     assert "FoodBalanceSheets_E_Elements.csv" in mapped["5301"]["source_version"]
+
+
+def test_classifies_remaining_faostat_elements_labels_and_units(tmp_path):
+    profile = tmp_path / "profile"
+    profile.mkdir()
+    element_labels = [
+        "Import dependency ratio",
+        "Exports to supply ratio",
+        "Sourcing Flexibility Indicator (quantity)",
+        "Sourcing Flexibility Indicator (calories)",
+        "Sourcing Flexibility Indicator (proteins)",
+        "Sourcing Flexibility Indicator (fats)",
+        "Total Population - Both sexes",
+        "Tourist consumption",
+        "Food supply (kcal)",
+        "Protein supply quantity (t)",
+        "Fat supply quantity (t)",
+    ]
+    _write(
+        profile / "food_balance_elements.csv",
+        "element_code,element,record_count\n"
+        + "".join(f"{500 + i},{label},1\n" for i, label in enumerate(element_labels)),
+    )
+    _write(
+        profile / "food_balance_items.csv",
+        "item_code,item,record_count\n2901,Grand Total,10\n2903,Vegetal Products,5\n",
+    )
+    _write(
+        profile / "food_balance_units.csv",
+        "unit,record_count\n1000 No,10\n,5\n",
+    )
+    reconciliation = tmp_path / "reconciliation.csv"
+    _write(
+        reconciliation,
+        "item_code,official_item,reconciliation_status\n"
+        "2901,Grand Total + (Total),code_match_label_differs\n"
+        "2903,Vegetal Products + (Total),code_match_label_differs\n",
+    )
+    roles = tmp_path / "roles.csv"
+    _write(roles, "item_code,item_role,classification_status\n")
+    elements = tmp_path / "elements.csv"
+    _write(
+        elements,
+        "Element Code,Element\n"
+        + "".join(f"{500 + i},{label}\n" for i, label in enumerate(element_labels)),
+    )
+
+    build_food_balance_mapping(
+        profile, reconciliation, roles, elements, tmp_path / "out"
+    )
+
+    with (tmp_path / "out/food_balance_element_mapping.csv").open(
+        encoding="utf-8", newline=""
+    ) as stream:
+        mapped_elements = {row["observed_element"]: row for row in csv.DictReader(stream)}
+    expected_roles = {
+        "Import dependency ratio": "ratio_indicator",
+        "Exports to supply ratio": "ratio_indicator",
+        "Sourcing Flexibility Indicator (quantity)": "sourcing_flexibility_indicator",
+        "Sourcing Flexibility Indicator (calories)": "sourcing_flexibility_indicator",
+        "Sourcing Flexibility Indicator (proteins)": "sourcing_flexibility_indicator",
+        "Sourcing Flexibility Indicator (fats)": "sourcing_flexibility_indicator",
+        "Total Population - Both sexes": "demographic_indicator",
+        "Tourist consumption": "utilization_flow",
+        "Food supply (kcal)": "energy_supply_total",
+        "Protein supply quantity (t)": "nutrient_supply_total",
+        "Fat supply quantity (t)": "nutrient_supply_total",
+    }
+    assert {
+        label: row["element_role"] for label, row in mapped_elements.items()
+    } == expected_roles
+
+    with (tmp_path / "out/food_balance_item_mapping.csv").open(
+        encoding="utf-8", newline=""
+    ) as stream:
+        mapped_items = {row["item_code"]: row for row in csv.DictReader(stream)}
+    assert mapped_items["2901"]["label_difference_type"] == "official_aggregate_total_suffix"
+    assert mapped_items["2903"]["label_difference_type"] == "official_aggregate_total_suffix"
+
+    with (tmp_path / "out/food_balance_unit_mapping.csv").open(
+        encoding="utf-8", newline=""
+    ) as stream:
+        mapped_units = {row["source_unit"]: row for row in csv.DictReader(stream)}
+    assert mapped_units["1000 No"]["physical_dimension_candidate"] == "count"
+    assert mapped_units["1000 No"]["canonical_unit_candidate"] == "thousand_count"
+    assert mapped_units["1000 No"]["classification_status"] == "provisional_unit_semantics"
+    assert mapped_units["(blank)"]["classification_status"] == "unclassified_requires_review"
