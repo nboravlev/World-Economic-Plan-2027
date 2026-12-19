@@ -43,7 +43,7 @@
 - [x] Implement and validate population-weighted food-energy availability and scenario-requirement comparisons with explicit coverage.
 - [x] Expose the empirical food-energy baseline in a dedicated Streamlit view, separate from synthetic optimization.
 - [x] Add a reproducible mapping audit for observed FAOSTAT FBS elements, items and source units, preserving official codelist reconciliation and reviewed item roles.
-- [ ] Run the FAOSTAT element/item/unit mapping audit on the project server and review unresolved codes, definitions and unit semantics.
+- [x] Run the FAOSTAT element/item/unit mapping audit on the project server; review element roles, systematic aggregate-label suffixes and unit semantics, retaining blank units as unresolved.
 - [ ] Map FAOSTAT elements and products into validated physical balance categories.
 - [ ] Build an evidence-based nutrition and food commodity basket; do not treat a single calorie threshold as a complete diet standard.
 - [ ] Import AQUASTAT water resources and withdrawals; identify basin-level gaps.
