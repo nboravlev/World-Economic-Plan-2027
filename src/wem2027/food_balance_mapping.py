@@ -237,6 +237,16 @@ def build_food_balance_mapping(
             "notes": "Classification is a review aid; no accounting identity or balance is calculated.",
         })
 
+    relation_codes: set[str] = set()
+    relation_count = 0
+    if relations_file and relations_file.exists():
+        relation_rows = _read_csv(relations_file, {"source_item_code", "target_item_code", "status"})
+        relation_count = len(relation_rows)
+        relation_codes = {
+            code for relation in relation_rows
+            for code in (relation["source_item_code"], relation["target_item_code"])
+        }
+
     item_rows: list[dict[str, str]] = []
     item_statuses: Counter[str] = Counter()
     seen_item_codes: set[str] = set()
@@ -296,16 +306,6 @@ def build_food_balance_mapping(
             "conversion_policy": "No conversion factor supplied or applied.",
             "notes": "Candidate classification only; verify exact source-unit scale and denominator.",
         })
-
-    relation_codes: set[str] = set()
-    relation_count = 0
-    if relations_file and relations_file.exists():
-        relation_rows = _read_csv(relations_file, {"source_item_code", "target_item_code", "status"})
-        relation_count = len(relation_rows)
-        relation_codes = {
-            code for relation in relation_rows
-            for code in (relation["source_item_code"], relation["target_item_code"])
-        }
 
     _write_csv(destination / "food_balance_element_mapping.csv", element_rows, tuple(element_rows[0]) if element_rows else (
         "element_code", "observed_element", "record_count", "official_element_code",
