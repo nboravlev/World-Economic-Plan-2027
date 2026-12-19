@@ -351,22 +351,27 @@ The Streamlit option **Empirical food-energy baseline (FAOSTAT 2024)** reads the
 
 ### Increment F — observed FAOSTAT element, item and unit mapping
 
-The mapping audit is implemented by wem2027.food_balance_mapping. It combines the profiler outputs for observed items, elements and units with the saved official FAOSTAT elements codelist, the existing item-code reconciliation and the reviewed item-role register.
+The mapping audit is implemented by `wem2027.food_balance_mapping`. It combines the profiler outputs for observed items, elements and units with an official FAOSTAT elements codelist, the existing item-code reconciliation and the reviewed item-role register.
 
-Run after the profiler and item taxonomy reconciliation have completed. Save the official FAOSTAT elements codelist response for domain FBS as a JSON file and retain its retrieval metadata. The API documents the codelist endpoint as /api/v1/en/codes/elements/FBS/; access may require the same authorization used for the other FAOSTAT codelists.
+The official elements input may be either:
+- the `FoodBalanceSheets_E_Elements.csv` file distributed with the FAOSTAT Food Balance Sheets bulk archive (columns `Element Code` and `Element`);
+- a saved JSON response from the FAOSTAT API elements codelist for domain FBS.
+
+The tool reads the source format directly and records the input checksum. For the bulk CSV, the report identifies the bulk archive and the source member filename. Do not rename another codelist (for example, an item codelist) to make it look like an elements file.
+
+Run after the profiler and item taxonomy reconciliation have completed. With the bulk Elements CSV already extracted on the server:
 
 ```bash
 docker compose run --rm wem2027 \
   -m wem2027.food_balance_mapping \
   data/derived/food_balance_profile \
   data/derived/food_balance_taxonomy/faostat_item_code_reconciliation.csv \
-  data/references/faostat_fbs_item_roles.csv \
-  data/raw/faostat_food_balances/faostat_fbs_elements.json \
-  --product-relations data/references/faostat_fbs_product_relations.csv \
+  data/derived/food_balance_item_roles/faostat_item_role_classification.csv \
+  data/raw/faostat_food_balances/FoodBalanceSheets_E_Elements.csv \
   --output-dir data/derived/food_balance_mapping
 ```
 
-The exact location of the saved official elements JSON may be changed to match the server's existing raw-source layout. The item reconciliation input must be the combined items + itemsagg result used for the 124 observed item codes.
+The optional `--product-relations` argument should be supplied only when a reviewed/provisional relation CSV exists with the documented columns `source_item_code,target_item_code,status`. It is not required for the initial mapping run.
 
 Outputs:
 - food_balance_element_mapping.csv: observed element codes, official code/label/definition where matched, codelist match status, conservative semantic role and review status.
