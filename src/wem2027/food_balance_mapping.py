@@ -385,7 +385,8 @@ def build_food_balance_mapping(
     ))
     _write_csv(destination / "food_balance_item_mapping.csv", item_rows, tuple(item_rows[0]) if item_rows else (
         "item_code", "observed_item", "record_count", "official_item", "official_description",
-        "reconciliation_status", "item_role", "classification_status", "evidence_basis",
+        "reconciliation_status", "label_difference_type", "item_role",
+        "classification_status", "evidence_basis",
         "hierarchy_or_mapping_status", "source_id", "source_url", "notes",
     ))
     _write_csv(destination / "food_balance_unit_mapping.csv", unit_rows, tuple(unit_rows[0]) if unit_rows else (
