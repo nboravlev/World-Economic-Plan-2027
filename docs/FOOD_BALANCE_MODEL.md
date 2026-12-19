@@ -347,3 +347,42 @@ Outputs:
 Regional and subregional membership is derived from the supplied UN M49 crosswalk, with explicit WPP statistical-geography supplements for codes 158 and 412. Regional and subregional weighted availability is calculated from country/area observations with nonblank FAOSTAT values only; published FAOSTAT geographic aggregates are never added. The global weighted availability is calculated only over country/area observations with nonblank FAOSTAT values. The scenario's requirement for the full WPP population is reported separately from requirement for the covered population. Only the latter is compared with covered-population availability. No availability is extrapolated to missing or blank geographies. The published FAOSTAT geographic aggregates are not used in country-level calculations.
 
 The Streamlit option **Empirical food-energy baseline (FAOSTAT 2024)** reads these derived outputs and permits an interactive, explicitly named and justified scenario assumption. It remains separate from the synthetic optimizer. The comparison is a 2024 availability baseline weighted by 2027 projected population, not a 2027 supply forecast or a complete nutrition assessment.
+
+
+### Increment F — observed FAOSTAT element, item and unit mapping
+
+The mapping audit is implemented by `wem2027.food_balance_mapping`. It combines the profiler outputs for observed items, elements and units with an official FAOSTAT elements codelist, the existing item-code reconciliation and the reviewed item-role register.
+
+The official elements input may be either:
+- the `FoodBalanceSheets_E_Elements.csv` file distributed with the FAOSTAT Food Balance Sheets bulk archive (columns `Element Code` and `Element`);
+- a saved JSON response from the FAOSTAT API elements codelist for domain FBS.
+
+The tool reads the source format directly and records the input checksum. For the bulk CSV, the report identifies the bulk archive and the source member filename. Do not rename another codelist (for example, an item codelist) to make it look like an elements file.
+
+Run after the profiler and item taxonomy reconciliation have completed. With the bulk Elements CSV already extracted on the server:
+
+```bash
+docker compose run --rm wem2027 \
+  -m wem2027.food_balance_mapping \
+  data/derived/food_balance_profile \
+  data/derived/food_balance_taxonomy/faostat_item_code_reconciliation.csv \
+  data/derived/food_balance_item_roles/faostat_item_role_classification.csv \
+  data/raw/faostat_food_balances/FoodBalanceSheets_E_Elements.csv \
+  --output-dir data/derived/food_balance_mapping
+```
+
+The optional `--product-relations` argument should be supplied only when a reviewed/provisional relation CSV exists with the documented columns `source_item_code,target_item_code,status`. It is not required for the initial mapping run.
+
+Outputs:
+- food_balance_element_mapping.csv: observed element codes, official code/label/definition where matched, codelist match status, conservative semantic role and review status.
+- food_balance_item_mapping.csv: all observed item codes, official reconciliation, existing reviewed item role, evidence and whether a provisional relation exists.
+- food_balance_unit_mapping.csv: source units, candidate physical dimension and canonical-unit label where recognized; no conversion is applied.
+- food_balance_mapping_summary.json: input checksums, row counts, mapping statuses, unresolved classifications and explicit safety boundaries.
+
+Element roles are assigned only by exact normalized official labels from an explicit rule registry. The registry distinguishes supply/utilization flows, balance subtotals, stock changes, balancing items, per-capita indicators, ratio indicators, sourcing-flexibility indicators, demographic indicators, total energy supply and total nutrient supply. In particular, Element 661 (Food supply (kcal)) is not the per-capita/day indicator Element 664. Tourist consumption is retained as a distinct utilization component. Unrecognized or changed labels remain unclassified; suggested roles are marked provisional and are not accounting identities.
+
+Item roles are reused from the reviewed register; codes absent from that register remain unclassified. For item labels whose only difference is the official suffix ` + (Total)`, the output preserves both source labels and the original reconciliation status while setting `label_difference_type=official_aggregate_total_suffix`. Other label differences are explicitly marked `other_label_difference`; the observed label is never overwritten. The existence of a provisional product relation is reported but never promotes it to validated.
+
+Unit recognition is descriptive only: the original unit string is retained, no scale is silently changed, and no conversion factor is created or applied. `1000 No` is provisionally classified as a count expressed in thousands of units; the blank unit remains unresolved. Neither classification authorizes a conversion or makes records comparable without checking their element-specific denominator and meaning.
+
+This increment does not infer CPC/FCL correspondences, authorize disjoint commodity sums, reconcile supply and utilization totals, or calculate a physical food balance. Its purpose is to create an auditable map of what the source contains and where further authoritative classification work is required.
