@@ -91,21 +91,32 @@ def _first(record: dict[str, Any], keys: tuple[str, ...]) -> str:
     return ""
 
 def _codelist_records(path: Path) -> list[dict[str, str]]:
-    payload = json.loads(path.read_text(encoding="utf-8-sig"))
-    if isinstance(payload, list):
-        records = payload
-    elif isinstance(payload, dict):
-        records = next(
-            (payload[key] for key in ("data", "elements", "codes", "result", "results")
-             if isinstance(payload.get(key), list)),
-            None,
-        )
-        if records is None:
-            raise ValueError("Official elements JSON has no recognized record list")
+    if path.suffix.casefold() == ".csv":
+        records = _read_csv(path, {"Element Code", "Element"})
+        source_records = [
+            {
+                "Element Code": row["Element Code"],
+                "Element": row["Element"],
+            }
+            for row in records
+        ]
     else:
-        raise TypeError("Official elements JSON must contain an object or array")
+        payload = json.loads(path.read_text(encoding="utf-8-sig"))
+        if isinstance(payload, list):
+            source_records = payload
+        elif isinstance(payload, dict):
+            source_records = next(
+                (payload[key] for key in ("data", "elements", "codes", "result", "results")
+                 if isinstance(payload.get(key), list)),
+                None,
+            )
+            if source_records is None:
+                raise ValueError("Official elements JSON has no recognized record list")
+        else:
+            raise TypeError("Official elements JSON must contain an object or array")
+
     normalized = []
-    for index, record in enumerate(records, start=1):
+    for index, record in enumerate(source_records, start=1):
         if not isinstance(record, dict):
             raise TypeError(f"Invalid official element record {index}")
         code = _first(record, ELEMENT_KEYS)
@@ -169,6 +180,18 @@ def build_food_balance_mapping(
     reconciled_items = _load_unique_registry(reconciliation_file, "item_code")
     roles = _load_unique_registry(roles_file, "item_code")
     official_elements = _codelist_records(elements_file)
+    is_bulk_csv = elements_file.suffix.casefold() == ".csv"
+    elements_source_id = "FAOSTAT_FBS_ELEMENTS_BULK" if is_bulk_csv else "FAOSTAT_FBS_ELEMENTS_API"
+    elements_source_url = (
+        "https://bulks-faostat.fao.org/production/FoodBalanceSheets_E_All_Data_(Normalized).zip"
+        if is_bulk_csv
+        else "https://faostatservices.fao.org/api/v1/en/codes/elements/FBS/"
+    )
+    elements_source_version = (
+        "FAOSTAT Food Balance Sheets bulk archive; source file FoodBalanceSheets_E_Elements.csv"
+        if is_bulk_csv
+        else "Saved official FAOSTAT elements API codelist; see input checksum"
+    )
 
     official_by_code: dict[str, list[dict[str, str]]] = {}
     official_by_label: dict[str, list[dict[str, str]]] = {}
@@ -231,9 +254,9 @@ def build_food_balance_mapping(
             "interpretation": interpretation,
             "codelist_match_status": status,
             "classification_status": classification_status,
-            "source_id": "FAOSTAT_FBS_ELEMENTS",
-            "source_version": "Saved official FAOSTAT elements codelist; see input checksum",
-            "source_url": "https://faostatservices.fao.org/api/v1/en/codes/elements/FBS/",
+            "source_id": elements_source_id,
+            "source_version": elements_source_version,
+            "source_url": elements_source_url,
             "notes": "Classification is a review aid; no accounting identity or balance is calculated.",
         })
 
@@ -371,7 +394,7 @@ def main() -> None:
     parser.add_argument("profile_dir", help="Directory with food_balance_items/elements/units.csv")
     parser.add_argument("item_reconciliation", help="faostat_item_code_reconciliation.csv")
     parser.add_argument("item_roles", help="Reviewed FAOSTAT FBS item-role registry CSV")
-    parser.add_argument("official_elements", help="Saved FAOSTAT elements/FBS JSON codelist")
+    parser.add_argument("official_elements", help="FAOSTAT elements/FBS JSON codelist or bulk Elements CSV")
     parser.add_argument("--product-relations", default=None, help="Optional reviewed/provisional product relations CSV")
     parser.add_argument("--output-dir", default="data/derived/food_balance_mapping")
     args = parser.parse_args()
