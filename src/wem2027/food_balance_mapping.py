@@ -88,7 +88,7 @@ UNIT_RULES = (
     (re.compile(r"^million\s*kcal$", re.IGNORECASE), "energy", "million_kilocalorie"),
     (re.compile(r"^1000\s*head$", re.IGNORECASE), "count", "thousand_head"),
     (re.compile(r"^head$", re.IGNORECASE), "count", "head"),
-    (re.compile(r"^1000\\s*no$", re.IGNORECASE), "count", "thousand_count"),
+    (re.compile(r"^1000\s*no$", re.IGNORECASE), "count", "thousand_count"),
     (re.compile(r"^%$", re.IGNORECASE), "ratio", "percent"),
 )
 
@@ -185,7 +185,7 @@ def _item_label_difference_type(
 ) -> str:
     if reconciliation_status != "code_match_label_differs":
         return "not_applicable"
-    total_suffix = re.compile(r"\\s+\\+\\s+\\(Total\\)$", re.IGNORECASE)
+    total_suffix = re.compile(r"\s+\+\s+\(Total\)$", re.IGNORECASE)
     stripped_official = total_suffix.sub("", official_label).strip()
     if stripped_official != official_label and _label_key(observed_label) == _label_key(
         stripped_official
