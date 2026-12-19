@@ -48,6 +48,35 @@ ELEMENT_ROLES: dict[str, tuple[str, str]] = {
     "food supply (kcal/capita/day)": ("per_capita_indicator", "Dietary energy supply per person"),
     "protein supply quantity (g/capita/day)": ("per_capita_indicator", "Protein supply per person"),
     "fat supply quantity (g/capita/day)": ("per_capita_indicator", "Fat supply per person"),
+    "import dependency ratio": ("ratio_indicator", "Import dependency ratio; retain as a ratio indicator"),
+    "exports to supply ratio": ("ratio_indicator", "Exports-to-supply ratio; retain as a ratio indicator"),
+    "sourcing flexibility indicator (quantity)": (
+        "sourcing_flexibility_indicator", "Sourcing flexibility indicator based on quantity"
+    ),
+    "sourcing flexibility indicator (calories)": (
+        "sourcing_flexibility_indicator", "Sourcing flexibility indicator based on calories"
+    ),
+    "sourcing flexibility indicator (proteins)": (
+        "sourcing_flexibility_indicator", "Sourcing flexibility indicator based on proteins"
+    ),
+    "sourcing flexibility indicator (fats)": (
+        "sourcing_flexibility_indicator", "Sourcing flexibility indicator based on fats"
+    ),
+    "total population - both sexes": (
+        "demographic_indicator", "Population indicator; not a food-balance flow"
+    ),
+    "tourist consumption": (
+        "utilization_flow", "Food consumption attributed to tourists; separate utilization component"
+    ),
+    "food supply (kcal)": (
+        "energy_supply_total", "Total dietary energy supply; not a per-capita/day indicator"
+    ),
+    "protein supply quantity (t)": (
+        "nutrient_supply_total", "Total protein supply quantity; retain mass unit"
+    ),
+    "fat supply quantity (t)": (
+        "nutrient_supply_total", "Total fat supply quantity; retain mass unit"
+    ),
 }
 
 UNIT_RULES = (
@@ -59,6 +88,7 @@ UNIT_RULES = (
     (re.compile(r"^million\s*kcal$", re.IGNORECASE), "energy", "million_kilocalorie"),
     (re.compile(r"^1000\s*head$", re.IGNORECASE), "count", "thousand_head"),
     (re.compile(r"^head$", re.IGNORECASE), "count", "head"),
+    (re.compile(r"^1000\\s*no$", re.IGNORECASE), "count", "thousand_count"),
     (re.compile(r"^%$", re.IGNORECASE), "ratio", "percent"),
 )
 
@@ -149,6 +179,20 @@ def _load_unique_registry(path: Path, key: str) -> dict[str, dict[str, str]]:
             raise ValueError(f"Duplicate {key} {value!r} in {path}")
         result[value] = row
     return result
+
+def _item_label_difference_type(
+    observed_label: str, official_label: str, reconciliation_status: str
+) -> str:
+    if reconciliation_status != "code_match_label_differs":
+        return "not_applicable"
+    total_suffix = re.compile(r"\\s+\\+\\s+\\(Total\\)$", re.IGNORECASE)
+    stripped_official = total_suffix.sub("", official_label).strip()
+    if stripped_official != official_label and _label_key(observed_label) == _label_key(
+        stripped_official
+    ):
+        return "official_aggregate_total_suffix"
+    return "other_label_difference"
+
 
 def _unit_classification(unit: str) -> tuple[str, str, str]:
     for pattern, dimension, canonical in UNIT_RULES:
@@ -296,6 +340,9 @@ def build_food_balance_mapping(
             "official_item": reconciliation.get("official_item", ""),
             "official_description": reconciliation.get("official_description", ""),
             "reconciliation_status": reconciliation_status,
+            "label_difference_type": _item_label_difference_type(
+                label, reconciliation.get("official_item", ""), reconciliation_status
+            ),
             "item_role": role,
             "classification_status": role_status,
             "evidence_basis": role_row.get("evidence_basis", ""),
